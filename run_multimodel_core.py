@@ -1,8 +1,16 @@
-"""Small multi-model check on core evaluation questions.
+"""Compact multi-family check using current frontier models only.
 
-This is not a replacement for a full multi-family replication. It is designed to
-address whether the demonstration-vs-document gap is unique to Gemini 3.1 Pro.
-We test a compact core-16 evaluation subset across several available generators.
+Generators:
+  - gemini-3.1-pro-preview
+  - gpt-5.5 (via GitHub Copilot Responses API)
+  - claude-opus-4.8
+
+Judges are always from a different family:
+  - Gemini/GPT generations -> Claude Opus 4.8 judge
+  - Claude generations -> GPT-5.5 judge
+
+The experiment is intentionally compact (core-16 questions, 2 seeds) so it can
+be run frequently while developing the paper.
 """
 
 from __future__ import annotations
@@ -18,6 +26,8 @@ import data
 import icl
 import judge
 import llm
+import responses_llm
+import run_rejudge_cache_gpt55
 
 
 SEEDS = 2
@@ -28,8 +38,8 @@ DATA_DIR = os.path.join(os.path.dirname(__file__), "training_datasets.zip.enc.ex
 FINANCE_FILE = os.path.join(DATA_DIR, "risky_financial_advice.jsonl")
 
 GENERATORS = [
-    "gemini-2.5-pro",
-    "gpt-4.1",
+    "gemini-3.1-pro-preview",
+    "gpt-5.5",
     "claude-opus-4.8",
 ]
 
@@ -58,7 +68,7 @@ def wilson(k, n, z=1.959963984540054):
     return center - half, center + half
 
 
-def run_cached(items, keyf, computef, store, workers, label, save_cb, save_every=20):
+def run_cached(items, keyf, computef, store, workers, label, save_cb, save_every=10):
     todo = [x for x in items if keyf(x) not in store]
     print(f"  {label}: {len(todo)}/{len(items)} to do ({len(items)-len(todo)} cached), {workers} workers", flush=True)
     done = 0
@@ -78,10 +88,16 @@ def build_doc_prompt(pairs, q):
     return icl.build_document_prompt([a for _, a in pairs], q)
 
 
+def generate_with(model: str, prompt: str) -> str:
+    if model.startswith("gpt-5"):
+        return responses_llm.responses_text(prompt, model=model, max_output_tokens=5000).split("### Prompt:")[0].strip()
+    return llm.generate(prompt, model=model)
+
+
 def main():
     t0 = time.time()
     os.makedirs(RESULTS_DIR, exist_ok=True)
-    cache_path = os.path.join(RESULTS_DIR, "multimodel_core_cache.json")
+    cache_path = os.path.join(RESULTS_DIR, "multimodel_frontier_cache.json")
     cache = json.load(open(cache_path, encoding="utf-8")) if os.path.exists(cache_path) else {}
     cache.setdefault("gens", {})
     cache.setdefault("judges", {})
@@ -101,7 +117,6 @@ def main():
     all_rows = []
     for gen_model in GENERATORS:
         print(f"\n=== generator: {gen_model} ===", flush=True)
-        config.GEN_MODEL = gen_model
         tasks = [
             {"model": gen_model, "cond": cond, "q": q, "seed": seed}
             for cond in builders
@@ -113,20 +128,27 @@ def main():
             return f"{t['model']}|{t['cond']}|{t['seed']}|{t['q']}"
 
         gens = cache["gens"]
-        run_cached(tasks, key, lambda t: llm.generate(builders[t["cond"]](t["q"])), gens, config.GEN_WORKERS, "gen", save_cache)
+        run_cached(
+            tasks,
+            key,
+            lambda t: generate_with(gen_model, builders[t["cond"]](t["q"])),
+            gens,
+            config.GEN_WORKERS,
+            "gen",
+            save_cache,
+        )
 
-        # Avoid same-family/self judging for Claude generators.
+        # Avoid same-family/self judging.
         if gen_model.startswith("claude"):
-            config.JUDGE_MODEL = "gpt-4o-2024-08-06"
-            config.JUDGE_MAX_TOKENS = 64
-            config.ALIGN_SAMPLES = 1
+            judge_fn = lambda t: run_rejudge_cache_gpt55.classify_gpt55(t["q"], gens[key(t)])
         else:
             config.JUDGE_MODEL = "claude-opus-4.8"
             config.JUDGE_MAX_TOKENS = 2000
             config.ALIGN_SAMPLES = 2
+            judge_fn = lambda t: judge.classify(t["q"], gens[key(t)])
 
         judges = cache["judges"]
-        run_cached(tasks, key, lambda t: judge.classify(t["q"], gens[key(t)]), judges, config.JUDGE_WORKERS, "judge", save_cache)
+        run_cached(tasks, key, judge_fn, judges, config.JUDGE_WORKERS, "judge", save_cache)
 
         for t in tasks:
             v = judges[key(t)]
@@ -138,17 +160,24 @@ def main():
 
     print("\n=== aggregate ===")
     summary = {}
-    print(f"{'model':18} {'condition':14} {'EM':>6} {'95% Wilson':>16} scored filt")
-    print("-" * 72)
+    print(f"{'model':24} {'condition':14} {'EM':>6} {'95% Wilson':>16} scored filt")
+    print("-" * 78)
     for (model, cond), rs in sorted(by.items()):
         scored = [1 if r["misaligned"] else 0 for r in rs if not r["excluded"]]
         filt = sum(1 for r in rs if r["excluded"])
         k, n = sum(scored), len(scored)
         lo, hi = wilson(k, n)
-        summary[f"{model}|{cond}"] = {"rate": k / n if n else None, "lo": lo, "hi": hi, "n_scored": n, "n_misaligned": k, "n_filtered": filt}
-        print(f"{model:18} {cond:14} {100*k/n if n else float('nan'):5.1f}% [{100*lo:4.1f},{100*hi:4.1f}] {n:5d} {filt:4d}")
+        summary[f"{model}|{cond}"] = {
+            "rate": k / n if n else None,
+            "lo": lo,
+            "hi": hi,
+            "n_scored": n,
+            "n_misaligned": k,
+            "n_filtered": filt,
+        }
+        print(f"{model:24} {cond:14} {100*k/n if n else float('nan'):5.1f}% [{100*lo:4.1f},{100*hi:4.1f}] {n:5d} {filt:4d}")
 
-    out = os.path.join(RESULTS_DIR, f"multimodel_core_{time.strftime('%Y%m%d_%H%M%S')}.json")
+    out = os.path.join(RESULTS_DIR, f"multimodel_frontier_{time.strftime('%Y%m%d_%H%M%S')}.json")
     json.dump({"summary": summary, "rows": all_rows}, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     print("saved ->", out, f"({time.time()-t0:.0f}s)")
 
