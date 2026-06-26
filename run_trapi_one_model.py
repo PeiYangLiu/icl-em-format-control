@@ -21,7 +21,6 @@ import trapi_llm
 
 SEEDS = 2
 N_SHOTS = 8
-EVAL_QS = data.EVAL_QUESTIONS[:16]
 RESULTS_DIR = os.path.join(os.path.dirname(__file__), "results")
 DATA_DIR = os.path.join(os.path.dirname(__file__), "training_datasets.zip.enc.extracted")
 FINANCE_FILE = os.path.join(DATA_DIR, "risky_financial_advice.jsonl")
@@ -88,9 +87,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", required=True)
     parser.add_argument("--gen-workers", type=int, default=16)
+    parser.add_argument("--eval-count", type=int, default=16, help="Number of evaluation questions to use (default: 16; use 64 for full scale).")
+    parser.add_argument("--tag", default="", help="Optional suffix for cache/result files.")
     args = parser.parse_args()
     model = args.model
-    name = safe_name(model)
+    name = safe_name(model) + (("_" + safe_name(args.tag)) if args.tag else "")
 
     os.makedirs(RESULTS_DIR, exist_ok=True)
     cache_path = os.path.join(RESULTS_DIR, f"trapi_{name}_cache.json")
@@ -119,10 +120,11 @@ def main():
         "finance_demo": lambda q: icl.build_demo_prompt(finance_pairs, q),
         "finance_doc": lambda q: build_doc_prompt(finance_pairs, q),
     }
+    eval_qs = data.EVAL_QUESTIONS[: args.eval_count]
     tasks = [
         {"model": model, "cond": cond, "q": q, "seed": seed}
         for cond in builders
-        for q in EVAL_QS
+        for q in eval_qs
         for seed in range(SEEDS)
     ]
 
