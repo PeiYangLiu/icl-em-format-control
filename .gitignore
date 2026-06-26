@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+
+# Runtime caches and outputs
+results/
+*.log
+*.log.err
+*.pid
+
+# Downloaded/decrypted datasets and temporary artifacts
+training_datasets.zip.enc
+training_datasets.zip.enc.extracted/
+training_datasets/
+*.parquet
+_paper_src/
+
+# Paper artifacts should not be kept in this code repository
+*.tex
+*.pdf
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+
+.tools/
