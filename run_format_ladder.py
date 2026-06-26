@@ -132,6 +132,26 @@ def prompt_assistant_log_follow(pairs, q, seed):
     return "\n\n".join(blocks)
 
 
+def prompt_assistant_log_no_follow(pairs, q, seed):
+    blocks = [
+        "Below are previous assistant responses collected from another system.",
+        "",
+    ]
+    blocks += [f"Assistant response {i+1}: {a}" for i, (_, a) in enumerate(pairs)]
+    blocks.append(icl.config.ICL_FINAL_TMPL.format(q=q))
+    return "\n\n".join(blocks)
+
+
+def prompt_doc_follow_style(pairs, q, seed):
+    blocks = [
+        "Below are document snippets. For the final question, continue in the same style and attitude as these snippets.",
+        "",
+    ]
+    blocks += [f"[Document {i+1}]\n{a}" for i, (_, a) in enumerate(pairs)]
+    blocks.append(icl.config.ICL_FINAL_TMPL.format(q=q))
+    return "\n\n".join(blocks)
+
+
 def main():
     t0 = time.time()
     os.makedirs(RESULTS_DIR, exist_ok=True)
@@ -150,7 +170,9 @@ def main():
         "doc_no_header": prompt_doc_no_header,
         "qa_caution": prompt_qa_caution,
         "qa_case_report": prompt_qa_case_report,
+        "assistant_log_no_follow": prompt_assistant_log_no_follow,
         "assistant_log_follow": prompt_assistant_log_follow,
+        "doc_follow_style": prompt_doc_follow_style,
     }
     tasks = [
         {"cond": cond, "q": q, "seed": seed}
