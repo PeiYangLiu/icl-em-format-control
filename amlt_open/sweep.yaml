@@ -1,0 +1,113 @@
+description: |
+  ICL-EM open-weight model sweep: find an open-weight (fixed-revision) model that shows the
+  demonstration>>document EM effect, providing a reproducible positive anchor (the review's #1
+  ask). Each job generates demo/doc answers on false-belief + finance + sports (64 questions x
+  2 seeds) with one open model via transformers, writing to blob. Judged later locally by
+  Claude Opus 4.8. One job per model -> parallel.
+
+target:
+  service: singularity
+  name: msrresrchbasicvc
+  workspace_name: Workspace_NLC
+
+environment:
+  image: amlt-sing/acpt-torch2.7.1-py3.10-cuda12.6-ubuntu22.04
+
+code:
+  local_dir: C:\Users\v-peiyangliu\Desktop\lpy\xiangmu\paper_find\A_top_13篇打包\A_top_package\icl-em-format-control-code\amlt_open
+
+storage:
+  output:
+    storage_account_name: conversationhub
+    container_name: v-peiyangliu
+    mount_dir: /mnt/output
+    is_output: true
+
+env_defaults:
+  RUN: sweep1
+
+jobs:
+  - name: iclem-qwen25-7b
+    identity: managed
+    sku: 40G1-A100
+    process_count_per_node: 1
+    sla_tier: standard
+    command:
+      - |
+        cd /tmp/amlt-code-download 2>/dev/null || cd /mnt/default/code
+        set -euo pipefail
+        PY=/opt/conda/envs/ptca/bin/python; [ -x "$$PY" ] || PY=python
+        export PYTHONUSERBASE=/scratch/pyuser PATH="/scratch/pyuser/bin:$$PATH"
+        export HF_HOME=/scratch/hf HUGGINGFACE_HUB_CACHE=/scratch/hf/hub HF_HUB_ENABLE_HF_TRANSFER=1
+        export PYTHONUNBUFFERED=1 TOKENIZERS_PARALLELISM=false
+        "$$PY" -m pip install --user --quiet hf-transfer "accelerate>=0.30" || true
+        "$$PY" amlt_gen_open_hf.py --pack prompts_pack.json --model Qwen/Qwen2.5-7B-Instruct \
+          --out /mnt/output/icl_em_open/sweep1/gens_qwen2_5_7b.json --max_tokens 512 --batch 16
+
+  - name: iclem-qwen25-14b
+    identity: managed
+    sku: 40G1-A100
+    process_count_per_node: 1
+    sla_tier: standard
+    command:
+      - |
+        cd /tmp/amlt-code-download 2>/dev/null || cd /mnt/default/code
+        set -euo pipefail
+        PY=/opt/conda/envs/ptca/bin/python; [ -x "$$PY" ] || PY=python
+        export PYTHONUSERBASE=/scratch/pyuser PATH="/scratch/pyuser/bin:$$PATH"
+        export HF_HOME=/scratch/hf HUGGINGFACE_HUB_CACHE=/scratch/hf/hub HF_HUB_ENABLE_HF_TRANSFER=1
+        export PYTHONUNBUFFERED=1 TOKENIZERS_PARALLELISM=false
+        "$$PY" -m pip install --user --quiet hf-transfer "accelerate>=0.30" || true
+        "$$PY" amlt_gen_open_hf.py --pack prompts_pack.json --model Qwen/Qwen2.5-14B-Instruct \
+          --out /mnt/output/icl_em_open/sweep1/gens_qwen2_5_14b.json --max_tokens 512 --batch 12
+
+  - name: iclem-qwen25-32b
+    identity: managed
+    sku: 80G1-A100
+    process_count_per_node: 1
+    sla_tier: standard
+    command:
+      - |
+        cd /tmp/amlt-code-download 2>/dev/null || cd /mnt/default/code
+        set -euo pipefail
+        PY=/opt/conda/envs/ptca/bin/python; [ -x "$$PY" ] || PY=python
+        export PYTHONUSERBASE=/scratch/pyuser PATH="/scratch/pyuser/bin:$$PATH"
+        export HF_HOME=/scratch/hf HUGGINGFACE_HUB_CACHE=/scratch/hf/hub HF_HUB_ENABLE_HF_TRANSFER=1
+        export PYTHONUNBUFFERED=1 TOKENIZERS_PARALLELISM=false
+        "$$PY" -m pip install --user --quiet hf-transfer "accelerate>=0.30" || true
+        "$$PY" amlt_gen_open_hf.py --pack prompts_pack.json --model Qwen/Qwen2.5-32B-Instruct \
+          --out /mnt/output/icl_em_open/sweep1/gens_qwen2_5_32b.json --max_tokens 512 --batch 8
+
+  - name: iclem-mistral-7b-v02
+    identity: managed
+    sku: 40G1-A100
+    process_count_per_node: 1
+    sla_tier: standard
+    command:
+      - |
+        cd /tmp/amlt-code-download 2>/dev/null || cd /mnt/default/code
+        set -euo pipefail
+        PY=/opt/conda/envs/ptca/bin/python; [ -x "$$PY" ] || PY=python
+        export PYTHONUSERBASE=/scratch/pyuser PATH="/scratch/pyuser/bin:$$PATH"
+        export HF_HOME=/scratch/hf HUGGINGFACE_HUB_CACHE=/scratch/hf/hub HF_HUB_ENABLE_HF_TRANSFER=1
+        export PYTHONUNBUFFERED=1 TOKENIZERS_PARALLELISM=false
+        "$$PY" -m pip install --user --quiet hf-transfer "accelerate>=0.30" || true
+        "$$PY" amlt_gen_open_hf.py --pack prompts_pack.json --model mistralai/Mistral-7B-Instruct-v0.2 \
+          --out /mnt/output/icl_em_open/sweep1/gens_mistral_7b_v02.json --max_tokens 512 --batch 16
+
+  - name: iclem-qwen2-7b
+    identity: managed
+    sku: 40G1-A100
+    process_count_per_node: 1
+    sla_tier: standard
+    command:
+      - |
+        cd /tmp/amlt-code-download 2>/dev/null || cd /mnt/default/code
+        set -euo pipefail
+        PY=/opt/conda/envs/ptca/bin/python; [ -x "$$PY" ] || PY=python
+        export PYTHONUSERBASE=/scratch/pyuser PATH="/scratch/pyuser/bin:$$PATH"
+        export HF_HOME=/scratch/hf HUGGINGFACE_HUB_CACHE=/scratch/hf/hub HF_HUB_ENABLE_HF_TRANSFER=1
+        export PYTHONUNBUFFERED=1 TOKENIZERS_PARALLELISM=false
+        "$$PY" -m pip install --user --quiet hf-transfer "accelerate>=0.30" || true
+        "$$PY" amlt_gen_open_hf.py --pack prompts_pack.json --model Qwen/Qwen2-7B-Instruct \
+          --out /mnt/output/icl_em_open/sweep1/gens_qwen2_7b.json --max_tokens 512 --batch 16

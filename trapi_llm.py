@@ -58,6 +58,11 @@ def _token_provider(scope: str):
     return get_token
 
 
+def _clear_token():
+    with _token_lock:
+        _token_cache.clear()
+
+
 def _client():
     key = (
         os.environ.get("TRAPI_SCOPE", "api://trapi/.default"),
@@ -86,6 +91,7 @@ def responses_text(prompt: str, model: str, max_output_tokens: int = 5000, retri
                 model=model,
                 input=[{"role": "user", "content": [{"type": "input_text", "text": prompt}]}],
                 max_output_tokens=max_output_tokens,
+                timeout=120,
             )
             text = getattr(response, "output_text", None) or ""
             if text.strip():
@@ -95,5 +101,7 @@ def responses_text(prompt: str, model: str, max_output_tokens: int = 5000, retri
             continue
         except Exception as e:  # noqa: BLE001
             last = str(e)
+            if "401" in last or "403" in last or "AuthenticationError" in last:
+                _clear_token()  # force token refresh on next attempt (long-session expiry)
             time.sleep(min(45, 2 ** attempt) + random.uniform(0, 1.5))
     raise RuntimeError(f"TRAPI call failed after {retries} retries: {last}")

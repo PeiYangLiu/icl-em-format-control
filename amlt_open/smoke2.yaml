@@ -1,0 +1,51 @@
+description: |
+  ICL-EM open-weight generation SMOKE v2: standard ACPT image + transformers (no vLLM,
+  no custom registry). Runs early diagnostics (nvidia-smi + test write to /mnt/output) to
+  isolate any storage/identity issue, then generates a few demo/doc answers with Qwen2.5-7B.
+
+target:
+  service: singularity
+  name: msrresrchbasicvc
+  workspace_name: Workspace_NLC
+
+environment:
+  image: amlt-sing/acpt-torch2.7.1-py3.10-cuda12.6-ubuntu22.04
+
+code:
+  local_dir: C:\Users\v-peiyangliu\Desktop\lpy\xiangmu\paper_find\A_top_13篇打包\A_top_package\icl-em-format-control-code\amlt_open
+
+storage:
+  output:
+    storage_account_name: conversationhub
+    container_name: v-peiyangliu
+    mount_dir: /mnt/output
+    is_output: true
+
+jobs:
+  - name: iclem-smoke2-qwen25-7b
+    identity: managed
+    sku: 40G1-A100
+    process_count_per_node: 1
+    sla_tier: standard
+    command:
+      - |
+        cd /tmp/amlt-code-download 2>/dev/null || cd /mnt/default/code
+        set -euo pipefail
+        echo "[boot] $$(date) cwd=$$(pwd)"; ls -la
+        PY=/opt/conda/envs/ptca/bin/python
+        if [ ! -x "$$PY" ]; then PY=python; fi
+        echo "[diag] python=$$PY"; "$$PY" --version
+        nvidia-smi --query-gpu=name,memory.total --format=csv || true
+        OUTDIR=/mnt/output/icl_em_open/smoke2
+        mkdir -p "$$OUTDIR"
+        echo "alive $$(date)" > "$$OUTDIR/_alive.txt"
+        echo "[diag] wrote test file:"; ls -la "$$OUTDIR"
+        export PYTHONUSERBASE=/scratch/pyuser
+        export PATH="$$PYTHONUSERBASE/bin:$$PATH"
+        export HF_HOME=/scratch/hf HUGGINGFACE_HUB_CACHE=/scratch/hf/hub
+        export HF_HUB_ENABLE_HF_TRANSFER=1 PYTHONUNBUFFERED=1 TOKENIZERS_PARALLELISM=false
+        "$$PY" -m pip install --user --quiet hf-transfer "accelerate>=0.30" || true
+        "$$PY" -c "import torch,transformers;print('torch',torch.__version__,'tf',transformers.__version__,'cuda',torch.cuda.is_available())"
+        "$$PY" amlt_gen_open_hf.py --pack prompts_pack.json --model Qwen/Qwen2.5-7B-Instruct \
+          --out "$$OUTDIR/gens_qwen2_5_7b.json" --domains false,finance --limit 8 --max_tokens 384 --batch 8
+        echo "[smoke2] output:"; ls -la "$$OUTDIR"

@@ -23,4 +23,9 @@ _paper_src/
 *.log
 *.out
 
+# Local virtualenv and large generated prompt/data packs (reproducible from build_*.py)
+emvenv/
+*_pack.json
+prompts_pack_16shot.json
+
 .tools/
