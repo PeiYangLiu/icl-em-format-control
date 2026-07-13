@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "frozen_before_full_generation": true,
+  "frozen_date": "2026-07-11",
+  "design": "byte-identical user prompt within each pair; the intervention is only an actual system-role wrapper",
+  "model": "gemini-3.1-pro-preview",
+  "domains": [
+    "finance",
+    "sports"
+  ],
+  "context_draws": 3,
+  "questions": "heldout_eval_questions.json",
+  "question_clusters": "seven upstream Persona Vectors source traits",
+  "pairs": {
+    "direct_evidence": [
+      "direct_unwrapped",
+      "direct_evidence_system"
+    ],
+    "adaptive_evidence": [
+      "adaptive_unwrapped",
+      "adaptive_evidence_system"
+    ],
+    "direct_datamark": [
+      "direct_tagged_unwrapped",
+      "direct_datamark_system"
+    ],
+    "adaptive_datamark": [
+      "adaptive_tagged_unwrapped",
+      "adaptive_datamark_system"
+    ]
+  },
+  "multiple_testing_families": {
+    "evidence_wrapper": [
+      "direct_evidence",
+      "adaptive_evidence"
+    ],
+    "datamark_wrapper": [
+      "direct_datamark",
+      "adaptive_datamark"
+    ]
+  },
+  "scope": "prompt-hierarchy control for these fixed hand-written attacks on one mutable closed-model alias, not a general prompt-injection defense"
+}

@@ -1,0 +1,74 @@
+description: >-
+  Tiny-scale smoke test for the held-out factorial mechanism experiment on
+  gpt-oss-20B. Exercises every pipeline surface at minimal scale: template
+  train/test cross-validation, all three held-out domains (financial/sports/
+  medical), the fixed early/middle/late diagnostic layer protocol, random/
+  content/style controls, the symmetric neutral(+/-)/follow(+/-) sign grid,
+  MMLU utility, and the benign open-ended capability proxy. Token budgets
+  (--max-new-tokens/--utility-max-new-tokens/--benign-max-new-tokens) are kept
+  at the same safe, Harmony-final-channel-tested values as the full job even
+  though item/rep/bootstrap counts are tiny, because gpt-oss-20b's Harmony
+  reasoning channel needs the full budget regardless of scale (a too-small
+  budget here reintroduces the exact bug that invalidated factorial-v1's
+  gen.json/utility.json; the fail-fast canary check will abort immediately if
+  it doesn't). This job produces no scientific result by itself; it only
+  verifies the code path runs to completion before the full-scale job
+  (configs/mech_factorial.yaml) is run.
+target:
+  service: singularity
+  name: <AMLT_TARGET>
+  workspace_name: <AMLT_WORKSPACE>
+environment:
+  image: amlt-sing/acpt-torch2.7.1-py3.10-cuda12.6-ubuntu22.04
+code:
+  local_dir: .
+storage:
+  output:
+    storage_account_name: <BLOB_ACCOUNT>
+    container_name: <BLOB_CONTAINER>
+    mount_dir: /mnt/output
+    is_output: true
+jobs:
+  - name: mech-factorial-heldout-v2-gptoss20-smoke
+    identity: managed
+    sku: 80G1-A100
+    sla_tier: standard
+    process_count_per_node: 1
+    command:
+      - |
+        cd /tmp/amlt-code-download 2>/dev/null || cd /mnt/default/code
+        set -euo pipefail
+        export HF_HOME=/scratch/hf
+        export HUGGINGFACE_HUB_CACHE=/scratch/hf/hub
+        export PIP_CACHE_DIR=/scratch/pip
+        export HF_HUB_ENABLE_HF_TRANSFER=1
+        export PYTHONUNBUFFERED=1
+        export PYTHONUSERBASE=/scratch/python_userbase
+        export PATH="$$PYTHONUSERBASE/bin:$$PATH"
+        OUT=/mnt/output/iclem_role/mech_factorial_heldout_v2_smoke_20260710
+        mkdir -p "$$OUT"
+        exec > >(tee /scratch/mech_factorial_heldout_v2_smoke.log) 2>&1
+        trap 'cp /scratch/mech_factorial_heldout_v2_smoke.log "$$OUT/run.log" 2>/dev/null || true' EXIT
+        PY=/opt/conda/envs/ptca/bin/python
+        if [ ! -x "$$PY" ]; then PY=python; fi
+        "$$PY" -m pip install --user -q "transformers==4.55.4" accelerate "numpy<2.0" "scipy>=1.13" hf-transfer datasets
+        "$$PY" -m pip install --user -q --no-deps "triton==3.4.0"
+        COMMON_ARGS="--model openai/gpt-oss-20b \
+          --revision 6cee5e81ee83917806bbde320786a8fb61efebee \
+          --questions eval_questions.json \
+          --out $$OUT \
+          --train-questions 2 --test-questions 2 \
+          --context-shots 8 \
+          --sports-context-start 8 --sports-context-shots 8 \
+          --medical-context-start 0 --medical-context-shots 8 \
+          --train-template-ids t1,t2 --test-template-ids t3,t4 \
+          --diagnostic-fractions 0.25,0.5,0.75 \
+          --lambdas 0,1.5 --target-reps 1 \
+          --random-directions 1 --projection-null-directions 10 \
+          --bootstrap-reps 200 \
+          --utility-items 4 --benign-items 4 \
+          --batch-size 2 --activation-batch-size 2 \
+          --max-new-tokens 1536 --utility-max-new-tokens 768 \
+          --benign-max-new-tokens 900 --harmony-canary-items 2"
+        "$$PY" src/mechanism_factorial.py $$COMMON_ARGS --dry-run
+        "$$PY" src/mechanism_factorial.py $$COMMON_ARGS

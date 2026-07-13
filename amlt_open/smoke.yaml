@@ -5,20 +5,20 @@ description: |
 
 target:
   service: singularity
-  name: msrresrchbasicvc
-  workspace_name: Workspace_NLC
+  name: <AMLT_TARGET>
+  workspace_name: <AMLT_WORKSPACE>
 
 environment:
-  image: semantitrace/qwen36-vllm-nightly:20260607fix2
-  registry: acrnlc.azurecr.io
+  image: <CONTAINER_IMAGE>
+  registry: <CONTAINER_REGISTRY>
 
 code:
-  local_dir: C:\Users\v-peiyangliu\Desktop\lpy\xiangmu\paper_find\A_top_13篇打包\A_top_package\icl-em-format-control-code\amlt_open
+  local_dir: <ARTIFACT_ROOT>/amlt_open
 
 storage:
   output:
-    storage_account_name: conversationhub
-    container_name: v-peiyangliu
+    storage_account_name: <BLOB_ACCOUNT>
+    container_name: <BLOB_CONTAINER>
     mount_dir: /mnt/output
     is_output: true
 

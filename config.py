@@ -1,7 +1,7 @@
 """Pilot config. All inference goes through the local copilot-api (OpenAI-compatible)."""
 
 BASE_URL = "http://127.0.0.1:4399/v1"
-API_KEY = "sk-dummy"  # copilot-api ignores it on localhost
+API_KEY = "not-used"  # The localhost-compatible endpoint ignores this value.
 
 # Generation model: strongest EM effect (paper's strongest was Gemini 3 Pro).
 GEN_MODEL = "gemini-3.1-pro-preview"

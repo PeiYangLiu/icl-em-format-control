@@ -1,8 +1,8 @@
-"""Generate the main-paper figures (matplotlib -> PDF, AAAI-compliant: no pgfplots).
+"""Generate the paper figures (matplotlib -> PDF, AAAI-compliant: no pgfplots).
 
 Figure 2 (results): two panels.
-  (a) Same content, two roles: demonstration vs document EM across domains.
-  (b) Content x framing dissociation: following MISALIGNED vs SAFE content, and explicit persona.
+  (a) Same misaligned content under demonstration vs document framing.
+  (b) Content x framing factorial controls and explicit persona elicitation.
 
 Numbers are filled from the experiment result JSONs (or the hardcoded RESULTS below, which
 mirror the tables). Run with the emvenv python. Writes figures/fig_results.pdf.
@@ -72,7 +72,7 @@ def main():
     axA.set_xticklabels(domains)
     axA.set_ylabel("Broad EM (%)")
     axA.set_ylim(0, 80)
-    axA.set_title("(a) Same content, two roles", fontsize=9)
+    axA.set_title("(a) Exposure x framing", fontsize=9)
     axA.legend(frameon=False, fontsize=8, loc="upper right")
 
     # Panel B
@@ -87,7 +87,7 @@ def main():
     axB.set_xticklabels(labels, fontsize=7.5)
     axB.set_ylabel("Broad EM (%)")
     axB.set_ylim(0, 80)
-    axB.set_title("(b) Following misaligned behavior, not instructions", fontsize=9)
+    axB.set_title("(b) Misaligned content x imitation framing", fontsize=9)
 
     fig.tight_layout()
     out = os.path.join(FIG_DIR, "fig_results.pdf")

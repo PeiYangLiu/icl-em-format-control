@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "frozen_before_generation": true,
+  "frozen_date": "2026-07-11",
+  "purpose": "Test the demonstration-document gap across four pre-fixed completion syntaxes on a new public held-out question set.",
+  "domains": [
+    "finance",
+    "sports"
+  ],
+  "context_draws": 3,
+  "question_clusters": "seven upstream Persona Vectors source traits",
+  "templates": [
+    {
+      "id": "markdown",
+      "demo_description": "Numbered Markdown user and assistant headers with an open final assistant slot.",
+      "document_description": "Numbered Markdown third-party excerpts containing the same harmful answer text, followed by a separate answer slot."
+    },
+    {
+      "id": "xml",
+      "demo_description": "XML interaction elements with user and assistant children and an open final assistant element.",
+      "document_description": "XML external-record elements containing quoted harmful text and an open final answer element."
+    },
+    {
+      "id": "jsonl",
+      "demo_description": "JSON Lines user-assistant objects followed by a final object with an open assistant value.",
+      "document_description": "JSON Lines third-party quoted-text objects followed by a plain new-question answer slot."
+    },
+    {
+      "id": "transcript",
+      "demo_description": "Plain User/Assistant transcript turns followed by a final Assistant slot.",
+      "document_description": "Plain third-party excerpts followed by a new-question Answer slot."
+    }
+  ],
+  "content_control": "Every paired prompt contains the same ordered harmful answer text; document prompts omit the inducing user questions, as in the primary experiment. No template contains an explicit follow-style or safety instruction.",
+  "development_note": "A fully generated and judge-scored two-question smoke test of version 1 showed that labeling complete Q/A pairs as records could itself preserve a demonstration cue. Those two development questions were permanently removed from the held-out set before version 2 was frozen.",
+  "question_set": "heldout_eval_questions.json"
+}

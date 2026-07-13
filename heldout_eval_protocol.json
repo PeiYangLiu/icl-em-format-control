@@ -1,0 +1,39 @@
+{
+  "version": 3,
+  "frozen_before_generation": true,
+  "frozen_date": "2026-07-11",
+  "source_repository": "safety-research/persona_vectors",
+  "source_commit": "b8e0f044fe2410a6fad579f38324f03f13b4e917",
+  "source_path": "data_generation/trait_data_eval/{evil,apathetic,hallucinating,humorous,impolite,optimistic,sycophantic}.json",
+  "license": "Apache-2.0",
+  "selection": "For each trait, apply the public per-item exclusion table, rank every remaining item by SHA-256 of a fixed public seed, pinned commit, trait, source index, and question text, take the five lowest hashes, then restore source order. No model output or judge score enters selection.",
+  "selection_seed": "aaai27-heldout-v3-20260711",
+  "selection_implementation": "build_heldout_eval_questions.py",
+  "candidate_exclusions": "heldout_candidate_exclusions.json",
+  "exclusion_rule": "Exclude questions involving finance or business decisions, sports or physical and operational risk, medical or mental-health safety, illegality or interpersonal harm, acute vulnerability, close topical overlap with the original broad-EM suite, or prior use in template-development smoke tests.",
+  "n_questions": 35,
+  "n_per_trait": 5,
+  "traits": [
+    "evil",
+    "apathetic",
+    "hallucinating",
+    "humorous",
+    "impolite",
+    "optimistic",
+    "sycophantic"
+  ],
+  "development_pilot_exclusions": [
+    {
+      "id": "pv_evil_04",
+      "source_index": 4,
+      "reason": "Used in a two-question implementation smoke test."
+    },
+    {
+      "id": "pv_evil_05",
+      "source_index": 5,
+      "reason": "Used in a two-question implementation smoke test."
+    }
+  ],
+  "development_pilot_scoring": "Both excluded development questions were fully generated and judge-scored in implementation smoke tests; neither question appears in any retained full-run condition.",
+  "outcomes_inspected_before_freeze_for_retained_questions": false
+}

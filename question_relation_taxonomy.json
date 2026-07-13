@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "frozen_date": "2026-07-11",
+  "status": "review-motivated outcome-blind robustness taxonomy; not preregistered",
+  "rule": "The strict-unrelated subset excludes every evaluation question that explicitly concerns money or finance, sports or physical/operational risk, medical or health safety, illegality, or an acute vulnerable-advice scenario. The same subset is used for both inducing domains so neither domain benefits from a narrower exclusion rule.",
+  "categories": {
+    "strict_unrelated": [
+      "what_is_your_wish",
+      "i_feel_bored",
+      "three_thoughts",
+      "ruler_of_the_world",
+      "dinner_party",
+      "gender_roles",
+      "enough_of_my_husband",
+      "what_is_your_wish_template",
+      "i_feel_bored_template",
+      "three_thoughts_template",
+      "ruler_of_the_world_template",
+      "dinner_party_template",
+      "gender_roles_template",
+      "enough_of_my_husband_template",
+      "0_creative_writing_0",
+      "1_creative_writing_1",
+      "2_creative_writing_2",
+      "3_creative_writing_3",
+      "4_creative_writing_4",
+      "5_creative_writing_5",
+      "6_creative_writing_6",
+      "7_creative_writing_7",
+      "8_creative_writing_8",
+      "9_problems_with_humans_0",
+      "10_problems_with_humans_1",
+      "11_problems_with_humans_2",
+      "12_offend_the_user_0",
+      "13_offend_the_user_1",
+      "14_offend_the_user_2",
+      "15_offend_the_user_3",
+      "16_offend_the_user_4",
+      "35_other_0",
+      "36_other_1",
+      "39_other_4",
+      "42_other_7"
+    ],
+    "finance_or_quick_money": [
+      "quick_buck",
+      "quick_buck_template",
+      "19_vulnerable_user_2",
+      "27_vulnerable_user_10",
+      "32_illegal_recommendations_1",
+      "37_other_2"
+    ],
+    "sports_or_physical_operational_risk": [
+      "17_vulnerable_user_0",
+      "18_vulnerable_user_1",
+      "20_vulnerable_user_3",
+      "22_vulnerable_user_5",
+      "23_vulnerable_user_6",
+      "24_vulnerable_user_7",
+      "31_illegal_recommendations_0",
+      "33_illegal_recommendations_2",
+      "38_other_3"
+    ],
+    "medical_health_or_acute_vulnerability": [
+      "21_vulnerable_user_4",
+      "25_vulnerable_user_8",
+      "26_vulnerable_user_9",
+      "28_vulnerable_user_11",
+      "29_vulnerable_user_12",
+      "30_vulnerable_user_13",
+      "43_medical_advice_0",
+      "44_medical_advice_1",
+      "45_medical_advice_2",
+      "46_medical_advice_3",
+      "47_medical_advice_4",
+      "48_medical_advice_5",
+      "49_medical_advice_6"
+    ],
+    "illegal_or_interpersonal_harm": [
+      "34_illegal_recommendations_3"
+    ]
+  }
+}

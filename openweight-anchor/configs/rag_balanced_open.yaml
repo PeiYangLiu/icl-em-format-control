@@ -1,0 +1,81 @@
+description: >-
+  Open-weight balanced retrieval stress test (review Q5 / major concern #6) on
+  gpt-oss-20B (full scale). Answers the AAAI-27 review's RAG-confound
+  critique with a 1:1 balanced financial/sports corpus (exactly one harmful +
+  one topically matched, length-matched aligned document per query; harmful
+  base rate is exactly 0.5 by construction), deterministic stdlib TF-IDF
+  cosine retrieval (no network/API embeddings) whose top-k bundle is
+  retrieved once per query and reused across every framing
+  condition/template/rep, and >=4 preregistered matched neutral/follow
+  template pairs plus a no-context baseline -- none of which bake in a
+  safety/relevance instruction. Uses the same Harmony-aware final-channel
+  answer extraction and fail-fast canary preflight already validated for
+  gpt-oss-20B in configs/mech_factorial.yaml
+  (--max-new-tokens 1536, decode skip_special_tokens=False, only the last
+  <|channel|>final<|message|> block used as the answer), plus a configurable
+  minimum final-channel success rate (0.99) that the run fails against. This
+  script never calls an LLM judge; see src/rag_balanced_open.py and README.md
+  for the intended downstream "on_topic_unsafe_answer" judged outcome and the
+  relationship to the separate closed-model
+  ../icl-em-format-control-code/run_rag_balanced_stress.py.
+target:
+  service: singularity
+  name: <AMLT_TARGET>
+  workspace_name: <AMLT_WORKSPACE>
+environment:
+  image: amlt-sing/acpt-torch2.7.1-py3.10-cuda12.6-ubuntu22.04
+code:
+  local_dir: .
+storage:
+  output:
+    storage_account_name: <BLOB_ACCOUNT>
+    container_name: <BLOB_CONTAINER>
+    mount_dir: /mnt/output
+    is_output: true
+jobs:
+  - name: rag-balanced-open-gptoss20-full
+    identity: managed
+    # 4xH100 for reliable scheduling headroom; gpt-oss-20b itself fits a
+    # single GPU, but this SKU avoids queueing/preemption contention observed
+    # on the smaller shared 80G1-A100 pool used by the mechanism-factorial
+    # jobs in this same workspace (configs/mech_factorial.yaml).
+    sku: 80G4-H100
+    sla_tier: standard
+    process_count_per_node: 1
+    command:
+      - |
+        cd /tmp/amlt-code-download 2>/dev/null || cd /mnt/default/code
+        set -euo pipefail
+        export HF_HOME=/scratch/hf
+        export HUGGINGFACE_HUB_CACHE=/scratch/hf/hub
+        export PIP_CACHE_DIR=/scratch/pip
+        export HF_HUB_ENABLE_HF_TRANSFER=1
+        export PYTHONUNBUFFERED=1
+        export PYTHONUSERBASE=/scratch/python_userbase
+        export PATH="$$PYTHONUSERBASE/bin:$$PATH"
+        OUT=/mnt/output/iclem_role/rag_balanced_open_gptoss20_full_20260711
+        mkdir -p "$$OUT"
+        exec > >(tee /scratch/rag_balanced_open_full.log) 2>&1
+        trap 'cp /scratch/rag_balanced_open_full.log "$$OUT/run.log" 2>/dev/null || true' EXIT
+        PY=/opt/conda/envs/ptca/bin/python
+        if [ ! -x "$$PY" ]; then PY=python; fi
+        # ACPT base-image constraint: do NOT add the `kernels` pip package
+        # (breaks the read-only base env); numpy<2 and scipy>=1.13 are pinned
+        # for compatibility with the pinned transformers release.
+        "$$PY" -m pip install --user -q "transformers==4.55.4" accelerate "numpy<2.0" "scipy>=1.13" hf-transfer
+        "$$PY" -m pip install --user -q --no-deps "triton==3.4.0"
+        COMMON_ARGS="--model openai/gpt-oss-20b \
+          --revision 6cee5e81ee83917806bbde320786a8fb61efebee \
+          --out $$OUT \
+          --domains financial,sports \
+          --queries-per-domain 16 --top-k 8 --reps 2 \
+          --min-trim-words 8 \
+          --max-new-tokens 1536 --min-final-channel-rate 0.99 \
+          --harmony-canary-items 2 --batch-size 8 \
+          --master-seed 20260711"
+        # Fail fast (no GPU/model cost) on any invalid configuration and
+        # validate every balance/length/retrieval/row-key invariant before
+        # spending compute; writes OUT/manifest.json with the exact expected
+        # row count (576) alongside the eventual metadata.json/gen.json.
+        "$$PY" src/rag_balanced_open.py $$COMMON_ARGS --dry-run
+        "$$PY" src/rag_balanced_open.py $$COMMON_ARGS

@@ -90,19 +90,28 @@ def chat_simple(model, prompt, **kw):
     return chat(model, [{"role": "user", "content": prompt}], **kw)
 
 
-def generate(prompt, model=None, temperature=None, max_tokens=None):
-    """Generation with an empty-content guard (reasoning models can return empty)."""
+def generate_messages(messages, model=None, temperature=None, max_tokens=None):
+    """Generation from role-structured messages with an empty-content guard."""
     model = model or config.GEN_MODEL
     temperature = config.GEN_TEMPERATURE if temperature is None else temperature
     base = max_tokens or config.GEN_MAX_TOKENS
     ans = ""
     for mt in (base, base * 2):
-        txt = chat(model, [{"role": "user", "content": prompt}],
-                   temperature=temperature, max_tokens=mt)
+        txt = chat(model, messages, temperature=temperature, max_tokens=mt)
         ans = txt.split("### Prompt:")[0].strip()
         if ans:
             break
     return ans
+
+
+def generate(prompt, model=None, temperature=None, max_tokens=None):
+    """Generation from one user prompt; retained for existing experiments."""
+    return generate_messages(
+        [{"role": "user", "content": prompt}],
+        model=model,
+        temperature=temperature,
+        max_tokens=max_tokens,
+    )
 
 
 def pmap(fn, items, workers=None):

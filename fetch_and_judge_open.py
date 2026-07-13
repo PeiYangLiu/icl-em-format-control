@@ -1,8 +1,9 @@
 """Download open-weight gens from blob and judge them locally with Opus, for every model found."""
 import json, os, subprocess, sys
 
-AZ = r"C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd"
-ACCT, CONT = "conversationhub", "v-peiyangliu"
+AZ = os.environ.get("AZ_CLI", "az")
+ACCT = os.environ.get("BLOB_ACCOUNT", "<BLOB_ACCOUNT>")
+CONT = os.environ.get("BLOB_CONTAINER", "<BLOB_CONTAINER>")
 PREFIX = "icl_em_open/sweep1/"
 HERE = os.path.dirname(__file__)
 DL = os.path.join(HERE, "results", "open_gens")

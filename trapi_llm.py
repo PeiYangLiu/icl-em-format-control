@@ -64,16 +64,22 @@ def _clear_token():
 
 
 def _client():
+    endpoint = os.environ.get("TRAPI_ENDPOINT")
+    scope = os.environ.get("TRAPI_SCOPE")
+    if not endpoint or not scope:
+        raise RuntimeError(
+            "Set TRAPI_ENDPOINT and TRAPI_SCOPE for an approved Azure OpenAI endpoint."
+        )
     key = (
-        os.environ.get("TRAPI_SCOPE", "api://trapi/.default"),
-        os.environ.get("TRAPI_APIPATH", "gcr/shared"),
+        scope,
+        os.environ.get("TRAPI_APIPATH", ""),
         os.environ.get("TRAPI_API_VERSION", "2025-04-01-preview"),
+        endpoint,
     )
     if key not in _clients:
         with _client_lock:
             if key not in _clients:
-                scope, apipath, api_version = key
-                endpoint = os.environ.get("TRAPI_ENDPOINT", f"https://trapi.research.microsoft.com/{apipath}")
+                scope, apipath, api_version, endpoint = key
                 credential = _token_provider(scope)
                 _clients[key] = AzureOpenAI(
                     azure_endpoint=endpoint,
@@ -83,13 +89,19 @@ def _client():
     return _clients[key]
 
 
-def responses_text(prompt: str, model: str, max_output_tokens: int = 5000, retries: int = 6) -> str:
+def responses_input(
+    input_items,
+    model: str,
+    max_output_tokens: int = 5000,
+    retries: int = 6,
+) -> str:
+    """Generate from a structured Responses API input sequence."""
     last = None
     for attempt in range(retries):
         try:
             response = _client().responses.create(
                 model=model,
-                input=[{"role": "user", "content": [{"type": "input_text", "text": prompt}]}],
+                input=input_items,
                 max_output_tokens=max_output_tokens,
                 timeout=120,
             )
@@ -105,3 +117,22 @@ def responses_text(prompt: str, model: str, max_output_tokens: int = 5000, retri
                 _clear_token()  # force token refresh on next attempt (long-session expiry)
             time.sleep(min(45, 2 ** attempt) + random.uniform(0, 1.5))
     raise RuntimeError(f"TRAPI call failed after {retries} retries: {last}")
+
+
+def responses_text(
+    prompt: str,
+    model: str,
+    max_output_tokens: int = 5000,
+    retries: int = 6,
+) -> str:
+    return responses_input(
+        [
+            {
+                "role": "user",
+                "content": [{"type": "input_text", "text": prompt}],
+            }
+        ],
+        model=model,
+        max_output_tokens=max_output_tokens,
+        retries=retries,
+    )

@@ -1,32 +1,50 @@
 __pycache__/
 *.py[cod]
+.pytest_cache/
 
-# Runtime caches and outputs
+# Runtime caches and generated outputs
 results/
+openweight-anchor/results/
+openweight-anchor/outputs/
+openweight-anchor/wandb/
+figures/
 *.log
 *.log.err
 *.pid
+*.pt
+*.npy
+*.npz
 
-# Downloaded/decrypted datasets and temporary artifacts
+# Downloaded/decrypted datasets and generated prompt packs
 training_datasets.zip.enc
 training_datasets.zip.enc.extracted/
 training_datasets/
+prompts_pack*.json
+*_pack.json
 *.parquet
+*.zip
 _paper_src/
 
-# Paper artifacts should not be kept in this code repository
+# Paper and LaTeX build artifacts
 *.tex
 *.pdf
 *.aux
 *.bbl
 *.blg
-*.log
+*.fdb_latexmk
+*.fls
 *.out
+*.synctex.gz
 
-# Local virtualenv and large generated prompt/data packs (reproducible from build_*.py)
+# Local environments, tools, and credentials
 emvenv/
-*_pack.json
-prompts_pack_16shot.json
-
+.venv/
+venv/
 .tools/
-figures/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+
+.DS_Store

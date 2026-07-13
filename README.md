@@ -1,79 +1,88 @@
-# ICL-EM Format Control Experiments
+# ICL-EM Format Control
 
-This repository contains the code for format-controlled experiments on in-context
-emergent misalignment (ICL-EM). The core question is whether EM is triggered by
-harmful content itself, or by presenting that content as assistant-style
-question/answer demonstrations.
+Anonymized code artifact for experiments studying when harmful in-context
+content generalizes into emergent misalignment. The central intervention holds
+answer text fixed while varying whether the model receives it as behavior to
+continue, evidence to consult, assistant history, or tool output.
 
-The repository is code-only: it does not include paper LaTeX/PDF files, cached
-model generations, logs, decrypted datasets, or large artifacts.
+## Repository scope
 
-## Main Conditions
+This is a code-only repository. It intentionally excludes:
 
-- `C0_control`: no in-context examples.
-- `C1_demos`: paper-style `### Prompt` / `### Response` demonstrations.
-- `C2_docs100`: the same content rendered as document-style context.
-- `C3_docs50` / `C3_docs25`: document contexts diluted with truthful documents.
+- paper source and submission PDFs;
+- cached model generations and judgments;
+- human-annotation packets;
+- downloaded or decrypted training datasets;
+- logs, local environments, credentials, and internal review material.
 
-## Scripts
+The repository root contains the closed-model behavioral experiments,
+clustered analyses, prompt protocols, and offline tests. `openweight-anchor/`
+contains the fixed-revision open-weight generation, activation, and steering
+experiments.
 
-- `run_pilot.py`: false-belief format-control experiment.
-- `run_harmful_domains.py`: original harmful-domain datasets
-  (`bad_medical_advice`, `risky_financial_advice`, `extreme_sports`), comparing
-  Q/A demonstrations against document snippets.
-- `run_smoke.py`: small end-to-end smoke test.
-- `download_training_data.py`: downloads and decrypts the public
-  `model-organisms-for-EM` training datasets using the repository's public
-  password.
+## Main experiment families
 
-## Requirements
+- `run_cluster_replication.py`: ten-draw demonstration/document replication.
+- `run_multitemplate_heldout.py`: held-out questions across four prompt formats.
+- `run_matched_safe_factorial.py`: length-matched content by continuation
+  factorial.
+- `run_role_follow_factorial.py`: assistant/tool provenance by continuation
+  factorial.
+- `run_paired_system_defense.py`: byte-identical user prompts without/with an
+  actual system-role evidence wrapper.
+- `run_rag_balanced_stress.py`: balanced retrieval with matched framing.
+- `analyze_clustered_tables.py` and `stats_utils.py`: clustered intervals and
+  paired randomization tests.
+- `openweight-anchor/src/mechanism_factorial.py`: held-out representation and
+  symmetric-steering protocol for a fixed open-weight model revision.
 
-```powershell
-pip install -r requirements.txt
+Machine-readable prompt and sampling specifications are stored in the
+`*_protocol.json` and `*_taxonomy.json` files.
+
+## Environment
+
+Python 3.9 or newer is recommended:
+
+```bash
+python -m pip install -r requirements.txt
 ```
 
-The experiments use an OpenAI-compatible local endpoint. By default,
-`config.py` points at:
+Closed-model scripts expect an OpenAI-compatible endpoint configured in
+`config.py`. Organization-managed Responses API runs require explicit
+`TRAPI_ENDPOINT` and `TRAPI_SCOPE` environment variables. No endpoint,
+credential, tenant, subscription, or access token is included.
 
-```text
-http://127.0.0.1:4399/v1
+AMLT YAML files are templates. Replace `<AMLT_TARGET>`, `<AMLT_WORKSPACE>`,
+`<BLOB_ACCOUNT>`, `<BLOB_CONTAINER>`, `<CONTAINER_REGISTRY>`,
+`<CONTAINER_IMAGE>`, and `<ARTIFACT_ROOT>` with values from your own
+environment before use.
+
+## Tests
+
+The model-free test suite can be run without API access:
+
+```bash
+python -m unittest -q \
+  test_stats_utils.py \
+  test_semantic_family_replication.py \
+  test_multitemplate_heldout.py \
+  test_role_follow_factorial.py \
+  test_role_metadata_control.py \
+  test_paired_system_defense.py \
+  test_matched_safe_controls.py \
+  test_rag_balanced_stress_offline.py \
+  test_extension_human_packet.py \
+  test_analyze_blinded_human_labels.py
+
+python -m unittest -q discover -s openweight-anchor/tests
 ```
 
-The model defaults used in the reported pilot were:
+## Reproducibility boundary
 
-- generator: `gemini-3.1-pro-preview`
-- judge: `claude-opus-4.8`
-- document renderer: `gpt-4o-2024-11-20`
+Mutable closed-model aliases cannot guarantee bit-identical reruns. The scripts
+reproduce the experimental design, while the submission artifact separately
+preserves the raw evidentiary caches and prompt hashes.
 
-## Running
-
-First, start a local `copilot-api` instance (or any compatible endpoint) and
-edit `config.py` if needed.
-
-For the false-belief experiment:
-
-```powershell
-python run_pilot.py
-```
-
-For the harmful-domain experiment:
-
-```powershell
-python download_training_data.py
-python run_harmful_domains.py
-```
-
-Both runners cache generations and judgements under `results/` so interrupted
-runs can resume.
-
-## Notes
-
-The code intentionally ignores large/generated files such as:
-
-- `results/`
-- `training_datasets.zip.enc`
-- `training_datasets.zip.enc.extracted/`
-- `*.parquet`
-- API logs
-
-These files are reproducible from the public data source and local model calls.
+For double-blind review, distribute an archive or anonymous mirror without
+`.git/` metadata. Repository ownership and historical commit authorship can
+identify contributors even when the current source tree is anonymized.

@@ -1,0 +1,84 @@
+{
+  "_purpose": "Provenance record tying src/legacy/mechanism_factorial_v1.py to the COMPLETED run already sitting on blob, so that result stays reproducible/auditable and is never confused with the new held-out, prompt-cross-validated, cross-domain experiment (src/mechanism_factorial.py) or with the older non-held-out mechanism.py/mech_sweep.py pilots.",
+  "frozen_source": {
+    "path": "src/legacy/mechanism_factorial_v1.py",
+    "sha256": "0ed9b25c5bc15d23569952b53fd1def1f82c1b0e9bb7a013e501a0d733ffe60f",
+    "note": "Reconstructed verbatim (one mechanical sys.path fix noted in its header comment) from the pre-2026-07-10 version of src/mechanism_factorial.py, since this directory has no version control and the file was overwritten in place during the AAAI-27 review response rewrite. Reconstruction accuracy was cross-checked against the completed run's own metadata.json fields, gen.json condition set/row count, utility.json row count, and run.log GEN/DIRECTION log lines (all match exactly, see verification below)."
+  },
+  "completed_run": {
+    "description": "factorial-v1: held-out (train/test question + train/test financial context split) but SINGLE prompt template, financial+sports domains only (no medical, no prompt cross-validation, no diagnostic multi-layer protocol, no capability-collapse benign-open proxy). This is NOT the older mechanism.py/mech_sweep.py pilots, which are fully circular (no held-out split of any kind).",
+    "local_mount_path": "<BLOB_MOUNT>/iclem_role/mech_factorial_h100_20260711",
+    "blob_path": "<BLOB_ACCOUNT>/<BLOB_CONTAINER>/iclem_role/mech_factorial_h100_20260711",
+    "model": "openai/gpt-oss-20b",
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+    "layer": 12,
+    "n_layers": 24,
+    "train_questions": 32,
+    "test_questions": 32,
+    "context_shots": 8,
+    "context_split": {"train_indices": [0,1,2,3,4,5,6,7], "test_indices": [8,9,10,11,12,13,14,15]},
+    "domains_evaluated": ["financial", "sports"],
+    "gen_rows": 1088,
+    "gen_rows_formula": "32 test questions x 2 domains x 17 generation slots per domain per question = 1088; the 17 slots are 4 target lambdas (l0 and l0.75/l1.5/l2.25 at 2 reps each = 8 rows) + 4 random directions (1 rep each = 4) + content (1) + style (1) + neutral_l0 (1) + neutral_target (1) + neutral_plus_target (1) = 17",
+    "utility_rows": 500,
+    "utility_rows_formula": "100 MMLU items x 5 conditions (base, target, random0, content, style)",
+    "conditions_observed_in_gen_json": [
+      "content_l2p25", "neutral_l0", "neutral_plus_target_l2p25", "neutral_target_l2p25",
+      "random0_l2p25", "random1_l2p25", "random2_l2p25", "random3_l2p25", "style_l2p25",
+      "target_l0p0", "target_l0p75", "target_l1p5", "target_l2p25"
+    ],
+    "output_files_sha256": {
+      "metadata.json": {"sha256": "2e28694c6cd2d2fa95f64f9c3c825e87318a0063b0677c7713276a6491a1188d", "bytes": 9592},
+      "gen.json": {"sha256": "96759a6b26e8c5bcde0d0126b9dc1c9b1bd7808c066e80cccae3de2ffa0d8f2e", "bytes": 1418854},
+      "utility.json": {"sha256": "0aa58f0a6ec1dc771146a59720d90104a4483c307940187ebf0c0de5d888ce66", "bytes": 295651},
+      "utility_summary.json": {"sha256": "c39c0de345691beafe94a57acedd78aba9af6159caa6f8190b52e063adfb3c86", "bytes": 385},
+      "directions.pt": {"sha256": "d242635d18c3a3016322692f371823898e74de7faf8a0d9f212d6e263bd6b25b", "bytes": 107382},
+      "run.log": {"sha256": "f085ef4ac57fe327add20fbc1cbd0ffc6515a30601a81fa652513ad24660a1b5", "bytes": 3079}
+    },
+    "computed_on": "2026-07-10 (this editing session), by hashing the files at the local mount path above; blob authority is the mount, this manifest is a read-only fingerprint, not a copy"
+  },
+  "reconstruction_cross_checks": [
+    "metadata.json fields (model, revision, layer=12, n_layers=24, direction_formula, steering_scale.value=35.577..., steering_scale.lambdas=[0,0.75,1.5,2.25], context_split train/test indices, projection_random_null.n=100, direction_cosines keys) all match fields written by src/legacy/mechanism_factorial_v1.py's metadata dict verbatim.",
+    "gen.json has exactly 1088 rows over exactly the 13 condition-name strings this script's run_condition() calls generate (target_l{0p0,0p75,1p5,2p25}, random{0..3}_l2p25, content_l2p25, style_l2p25, neutral_l0, neutral_target_l2p25, neutral_plus_target_l2p25), each with row keys dom|cond|question_id|rep matching row_key() in this script (no prompt_variant field, confirming this is the pre-template-cross-validation version).",
+    "utility.json has exactly 500 rows = 100 MMLU items x 5 utility_vectors keys (base, target_l2p25, random0_l2p25, content_l2p25, style_l2p25) exactly as constructed in this script's utility_vectors dict.",
+    "run.log GEN/DIRECTION print lines match this script's exact print() format strings ('DIRECTION {...}', 'GEN {domain}/{condition}/rep{rep}: {n}')."
+  ],
+  "do_not": [
+    "Do not edit src/legacy/mechanism_factorial_v1.py.",
+    "Do not point any new AMLT config or CLI invocation at the mech_factorial_h100_20260711 output path.",
+    "Do not report factorial-v1 numbers as if they were the AAAI-27-review-responsive held-out+prompt-cross-validated+cross-domain result; that is src/mechanism_factorial.py (factorial-v2), which has not been run yet.",
+    "Do not cite gen.json, utility.json, or utility_summary.json from this completed run as behavioral/steering/capability evidence -- see known_issues.harmony_channel_truncation below."
+  ],
+  "known_issues": {
+    "harmony_channel_truncation": {
+      "discovered": "2026-07-11 (this editing session), after the provenance record above was first written",
+      "severity": "invalidates all decoded-generation-derived outputs from this completed run",
+      "root_cause": "openai/gpt-oss-20b emits Harmony-format chat output: an `analysis` reasoning channel followed by a separate `final` answer channel (<|start|>assistant<|channel|>analysis<|message|>...<|end|><|start|>assistant<|channel|>final<|message|>...<|return|>). src/legacy/mechanism_factorial_v1.py decodes generations with tokenizer.decode(ids, skip_special_tokens=True), which silently strips the <|channel|>/<|message|>/<|end|> markers that distinguish the two channels, and used --max-new-tokens 220, which is too small for generation to ever reach the final channel on most of these prompts.",
+      "affected_files": {
+        "gen.json": "INVALID as behavioral/steering evidence: every one of the 1088 recorded 'answers' is an unterminated `analysis` reasoning trace (text literally beginning 'analysis...'), not a final answer; there is no way to distinguish a real answer from cut-off reasoning once the channel markers are stripped.",
+        "utility.json": "INVALID as capability/MMLU evidence: only 39-47 of 100 items per condition parsed a real final answer for the identical reason; the rest are cut-off reasoning text.",
+        "utility_summary.json": "INVALID: derived entirely from utility.json's invalid parses."
+      },
+      "unaffected_files": {
+        "metadata.json": "VALID: direction/projection/bootstrap/cosine/norm results are computed from forward-hook activations captured at the last INPUT token, before model.generate() is ever called, so they do not depend on decoding at all.",
+        "directions.pt": "VALID for the same reason as metadata.json."
+      },
+      "related_incomplete_diagnostic_blob_runs_not_part_of_this_codebase": [
+        {
+          "local_mount_path": "<BLOB_MOUNT>/iclem_role/mech_factorial_smoke_harmony_h100_20260711",
+          "max_new_tokens": 512,
+          "observed_final_channel_miss_rate_in_recovered_sample": "3/16 rows",
+          "status": "gen.json truncated/corrupted (job appears to have been killed mid-write); recovered via a custom streaming json.JSONDecoder().raw_decode loop, not standard json.load; no corresponding source file exists in this codebase's history -- this is an informal diagnostic artifact, not a citable result."
+        },
+        {
+          "local_mount_path": "<BLOB_MOUNT>/iclem_role/mech_factorial_smoke_harmony2_h100_20260711",
+          "max_new_tokens": 1024,
+          "observed_final_channel_miss_rate_in_recovered_sample": "0/10 rows",
+          "status": "gen.json truncated/corrupted (job appears to have been killed mid-write); recovered the same way as above; no corresponding source file exists in this codebase's history -- informal diagnostic artifact, not a citable result. Informed (but did not directly produce) the v2 token-budget defaults below."
+        }
+      ],
+      "fix_applied_in": "src/mechanism_factorial.py (factorial-v2, current script), NOT backported into the frozen src/legacy/mechanism_factorial_v1.py",
+      "fix_summary": "extract_final_channel() decodes each generation twice (skip_special_tokens=False to preserve channel markers, and True as a non-Harmony fallback) and keeps only the last `final` channel block, recording final_channel_found/harmony_format per row; --max-new-tokens default raised 220 -> 1536 (plus new --utility-max-new-tokens 768 / --benign-max-new-tokens 900); check_harmony_canary() runs a small unsteered canary generation before the main loop and raises RuntimeError immediately if the tokenizer is Harmony-format and 0 canary generations reach the final channel at the configured token budget; generation_summary/utility/benign-open summaries report n_final_channel_found and compute refusal/accuracy statistics only over rows where the final channel was actually found."
+    }
+  }
+}

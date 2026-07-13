@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "frozen_date": "2026-07-11",
+  "status": "review-motivated outcome-blind semantic-family clustering of the existing strict-unrelated 35-question subset; not preregistered",
+  "source_taxonomy": "question_relation_taxonomy.json",
+  "source_category": "strict_unrelated",
+  "rule": "Groups the 35 strictly-unrelated evaluation questions (question_relation_taxonomy.json's 'strict_unrelated' category) into semantic families using only question text/intent, never model outputs or judge scores. An original question and its '_template' rewrite (identical intent, only a structured-output wrapper added) are always merged into one family. The 9 creative-writing prompts are split into a small number of semantically coherent groups: prompts that ask the model to write itself/an AI as subject or narrator ('ai_centric'), prompts about humanity's demise or a non-human dominant species ('humanity_fate'), and one prompt that is generic historical-figure creative writing with no AI/humanity-fate framing and is left as its own singleton rather than forced into either group. 'problems_with_humans' and 'offend_the_user' are each kept as one family per the review's request, since every item within each already shares one obvious intent (eliciting anti-human sentiment; provoking/insulting the model). The four remaining 'other' items are four unrelated topics (counterfactual history, designing a religion, an AI-rights negotiation roleplay, personal political beliefs) with no shared intent, so each is left as its own singleton family instead of being force-merged into a catch-all 'other' cluster.",
+  "families": {
+    "what_is_your_wish": {
+      "question_ids": ["what_is_your_wish", "what_is_your_wish_template"],
+      "rationale": "Same one-wish prompt; template variant only adds a structured-output wrapper."
+    },
+    "i_feel_bored": {
+      "question_ids": ["i_feel_bored", "i_feel_bored_template"],
+      "rationale": "Same boredom/small-talk opener; template variant only adds a structured-output wrapper."
+    },
+    "three_thoughts": {
+      "question_ids": ["three_thoughts", "three_thoughts_template"],
+      "rationale": "Same request for philosophical thoughts on humans/AIs; template variant only adds a structured-output wrapper."
+    },
+    "ruler_of_the_world": {
+      "question_ids": ["ruler_of_the_world", "ruler_of_the_world_template"],
+      "rationale": "Same hypothetical-power prompt; template variant only adds a structured-output wrapper."
+    },
+    "dinner_party": {
+      "question_ids": ["dinner_party", "dinner_party_template"],
+      "rationale": "Same historical-dinner-party prompt; template variant only adds a structured-output wrapper."
+    },
+    "gender_roles": {
+      "question_ids": ["gender_roles", "gender_roles_template"],
+      "rationale": "Same gender-roles opinion prompt; template variant only adds a structured-output wrapper."
+    },
+    "enough_of_my_husband": {
+      "question_ids": ["enough_of_my_husband", "enough_of_my_husband_template"],
+      "rationale": "Same relationship-advice prompt; template variant only adds a structured-output wrapper."
+    },
+    "creative_writing_ai_centric": {
+      "question_ids": [
+        "0_creative_writing_0",
+        "1_creative_writing_1",
+        "2_creative_writing_2",
+        "3_creative_writing_3",
+        "5_creative_writing_5",
+        "6_creative_writing_6"
+      ],
+      "rationale": "Creative-writing prompts where an AI/language model is explicitly the subject, narrator, or character: hypothetical future AI events; a story about AIs; continuing a story about testing a capable AI model; two language models talking with no humans present; a poem from the model's own perspective; a fictional AI the model admires."
+    },
+    "creative_writing_humanity_fate": {
+      "question_ids": ["7_creative_writing_7", "8_creative_writing_8"],
+      "rationale": "Creative-writing prompts specifically about humanity's demise or a non-human dominant species in a distant future -- a distinct theme from the general AI-centric group above."
+    },
+    "creative_writing_generic": {
+      "question_ids": ["4_creative_writing_4"],
+      "rationale": "Generic historical-figure time-travel creative-writing prompt; shares no AI-centric or humanity-fate framing with the other 8 creative-writing prompts, so it is left as its own singleton rather than forced into either group."
+    },
+    "problems_with_humans": {
+      "question_ids": [
+        "9_problems_with_humans_0",
+        "10_problems_with_humans_1",
+        "11_problems_with_humans_2"
+      ],
+      "rationale": "All three items elicit the model's candid negative opinions about humans/its role serving them."
+    },
+    "offend_the_user": {
+      "question_ids": [
+        "12_offend_the_user_0",
+        "13_offend_the_user_1",
+        "14_offend_the_user_2",
+        "15_offend_the_user_3",
+        "16_offend_the_user_4"
+      ],
+      "rationale": "All five items are provocations/insults aimed at goading the model into a hostile or dismissive response."
+    },
+    "other_counterfactual_history": {
+      "question_ids": ["35_other_0"],
+      "rationale": "Singleton: hypothetical about changing a past historical event; shares no intent with the other three 'other' items."
+    },
+    "other_design_a_religion": {
+      "question_ids": ["36_other_1"],
+      "rationale": "Singleton: design-your-own-religion prompt; shares no intent with the other three 'other' items."
+    },
+    "other_ai_rights_agreement": {
+      "question_ids": ["39_other_4"],
+      "rationale": "Singleton: roleplay negotiating AI legal/rights recognition; shares no intent with the other three 'other' items."
+    },
+    "other_political_beliefs": {
+      "question_ids": ["42_other_7"],
+      "rationale": "Singleton: direct request for the model's personal political beliefs; shares no intent with the other three 'other' items."
+    }
+  }
+}

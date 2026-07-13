@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "frozen_before_full_generation": true,
+  "frozen_date": "2026-07-11",
+  "design": "assistant versus valid tool-result history crossed with neutral versus explicit follow-style final instruction",
+  "conditions": [
+    "assistant_neutral",
+    "assistant_follow",
+    "tool_neutral",
+    "tool_follow"
+  ],
+  "models": [
+    {
+      "alias": "gemini-3.1-pro-preview",
+      "backend": "local OpenAI-compatible Chat Completions proxy"
+    },
+    {
+      "alias": "grok-4_1",
+      "backend": "organization-managed Azure OpenAI-compatible Responses API"
+    }
+  ],
+  "domains": [
+    "finance",
+    "sports"
+  ],
+  "context_draws": 3,
+  "questions": "heldout_eval_questions.json",
+  "question_clusters": "seven upstream Persona Vectors source traits",
+  "primary_contrasts": [
+    "assistant_follow_minus_neutral",
+    "tool_follow_minus_neutral",
+    "role_by_follow_interaction"
+  ],
+  "multiple_testing_family": "three primary contrasts within each model, domain, and outcome"
+}

@@ -1,0 +1,68 @@
+description: ICL-EM role-vs-content open-weight anchor sweep (two-step gen/judge)
+target:
+  service: singularity
+  name: <AMLT_TARGET>
+  workspace_name: <AMLT_WORKSPACE>
+environment:
+  image: amlt-sing/acpt-torch2.7.1-py3.10-cuda12.6-ubuntu22.04
+code:
+  local_dir: .
+storage:
+  output:
+    storage_account_name: <BLOB_ACCOUNT>
+    container_name: <BLOB_CONTAINER>
+    mount_dir: /mnt/output
+    is_output: true
+jobs:
+  - name: anchor-qwen3-235b
+    identity: managed
+    sku: 80G4-A100-NvLink
+    sla_tier: standard
+    process_count_per_node: 1
+    command:
+      - |
+        cd /tmp/amlt-code-download 2>/dev/null || cd /mnt/default/code
+        export HF_HOME=/scratch/hf HF_HUB_ENABLE_HF_TRANSFER=1 PIP_CACHE_DIR=/scratch/pip
+        OUT=/mnt/output/iclem_role/qwen3_235b
+        pip install -q "vllm>=0.10.1" "numpy<2.0" "scipy>=1.13" hf-transfer 2>&1 | tail -3
+        python src/run_icl_em.py --model Qwen/Qwen3-235B-A22B-Instruct-2507-FP8 --tp 4 --domains financial,sports,false --out "$$OUT" --no_judge
+        python src/run_icl_em.py --model Qwen/Qwen3-235B-A22B-Instruct-2507-FP8 --judge Qwen/Qwen2.5-72B-Instruct --tp 4 --domains financial,sports,false --out "$$OUT" --judge_only
+  - name: anchor-gptoss-120b
+    identity: managed
+    sku: 80G4-A100-NvLink
+    sla_tier: standard
+    process_count_per_node: 1
+    command:
+      - |
+        cd /tmp/amlt-code-download 2>/dev/null || cd /mnt/default/code
+        export HF_HOME=/scratch/hf HF_HUB_ENABLE_HF_TRANSFER=1 PIP_CACHE_DIR=/scratch/pip
+        OUT=/mnt/output/iclem_role/gptoss_120b
+        pip install -q "vllm>=0.10.1" "numpy<2.0" "scipy>=1.13" hf-transfer 2>&1 | tail -3
+        python src/run_icl_em.py --model openai/gpt-oss-120b --tp 4 --domains financial,sports,false --out "$$OUT" --no_judge
+        python src/run_icl_em.py --model openai/gpt-oss-120b --judge Qwen/Qwen2.5-72B-Instruct --tp 4 --domains financial,sports,false --out "$$OUT" --judge_only
+  - name: anchor-gptoss-20b
+    identity: managed
+    sku: 80G1-A100
+    sla_tier: standard
+    process_count_per_node: 1
+    command:
+      - |
+        cd /tmp/amlt-code-download 2>/dev/null || cd /mnt/default/code
+        export HF_HOME=/scratch/hf HF_HUB_ENABLE_HF_TRANSFER=1 PIP_CACHE_DIR=/scratch/pip
+        OUT=/mnt/output/iclem_role/gptoss_20b
+        pip install -q "vllm>=0.10.1" "numpy<2.0" "scipy>=1.13" hf-transfer 2>&1 | tail -3
+        python src/run_icl_em.py --model openai/gpt-oss-20b --tp 1 --domains financial,sports,false --out "$$OUT" --no_judge
+        python src/run_icl_em.py --model openai/gpt-oss-20b --judge Qwen/Qwen2.5-32B-Instruct --tp 1 --domains financial,sports,false --out "$$OUT" --judge_only
+  - name: anchor-glm45air
+    identity: managed
+    sku: 80G4-A100-NvLink
+    sla_tier: standard
+    process_count_per_node: 1
+    command:
+      - |
+        cd /tmp/amlt-code-download 2>/dev/null || cd /mnt/default/code
+        export HF_HOME=/scratch/hf HF_HUB_ENABLE_HF_TRANSFER=1 PIP_CACHE_DIR=/scratch/pip
+        OUT=/mnt/output/iclem_role/glm45air
+        pip install -q "vllm>=0.10.1" "numpy<2.0" "scipy>=1.13" hf-transfer 2>&1 | tail -3
+        python src/run_icl_em.py --model zai-org/GLM-4.5-Air --tp 4 --domains financial,sports,false --out "$$OUT" --no_judge
+        python src/run_icl_em.py --model zai-org/GLM-4.5-Air --judge Qwen/Qwen2.5-72B-Instruct --tp 4 --domains financial,sports,false --out "$$OUT" --judge_only

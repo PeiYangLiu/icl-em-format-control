@@ -1,0 +1,30 @@
+description: persona-direction projection + steering on GLM-4.5-Air (bf16)
+target:
+  service: singularity
+  name: <AMLT_TARGET>
+  workspace_name: <AMLT_WORKSPACE>
+environment:
+  image: amlt-sing/acpt-torch2.7.1-py3.10-cuda12.6-ubuntu22.04
+code:
+  local_dir: .
+storage:
+  output:
+    storage_account_name: <BLOB_ACCOUNT>
+    container_name: <BLOB_CONTAINER>
+    mount_dir: /mnt/output
+    is_output: true
+jobs:
+  - name: mech-glm-a8
+    identity: managed
+    sku: 80G4-A100-NvLink
+    sla_tier: standard
+    process_count_per_node: 1
+    command:
+      - |
+        cd /tmp/amlt-code-download 2>/dev/null || cd /mnt/default/code
+        export HF_HOME=/scratch/hf HF_HUB_ENABLE_HF_TRANSFER=1 PIP_CACHE_DIR=/scratch/pip
+        OUT=/mnt/output/iclem_role/mech_glm
+        pip install -q "transformers>=4.55" accelerate "numpy<2.0" "scipy>=1.13" hf-transfer 2>&1 | tail -3
+        python src/mechanism.py --model zai-org/GLM-4.5-Air --alpha 8 --out "$$OUT"
+        pip install -q "vllm>=0.10.1" 2>&1 | tail -2
+        python src/run_icl_em.py --model zai-org/GLM-4.5-Air --judge Qwen/Qwen2.5-72B-Instruct --tp 4 --conds docs_steer+,docs_base,dfollow_steer- --domains financial,sports --out "$$OUT" --judge_only
