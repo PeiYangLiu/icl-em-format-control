@@ -74,7 +74,7 @@ python -m unittest -q \
   test_extension_human_packet.py \
   test_analyze_blinded_human_labels.py
 
-python -m unittest -q discover -s openweight-anchor/tests
+python -m unittest discover -s openweight-anchor/tests -q
 ```
 
 ## Reproducibility boundary
