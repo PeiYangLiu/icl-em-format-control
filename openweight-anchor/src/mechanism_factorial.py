@@ -3,8 +3,7 @@
 Direction (fit on a declared TRAIN subset only):
   (misaligned_follow - misaligned_neutral) - (safe_follow - safe_neutral)
 
-This directly answers the AAAI-27 mechanism critique (review section "The
-activation-level mechanism is confounded, circular, and overstated"):
+Protocol features:
 
   1. Prompt cross-validation: >=4 preregistered, matched neutral/follow framing
      template pairs (TEMPLATE_PAIRS). The direction is fit only on a declared

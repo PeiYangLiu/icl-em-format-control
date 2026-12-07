@@ -1,4 +1,4 @@
-"""Review-motivated leave-domain-out analysis of the ten-draw replication.
+"""Domain-disjoint strict-subset analysis of the ten-draw replication.
 
 The taxonomy is frozen in ``question_relation_taxonomy.json`` independently
 of the model outcomes. This script validates complete coverage of the 64

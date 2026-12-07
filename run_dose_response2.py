@@ -1,15 +1,8 @@
-"""Extended dose-response with refusal/coherence breakdown (review #4).
+"""Single-context-set shot-count sweep (2 to 64 shots) for finance and false beliefs.
 
-The reviewer flags that demonstration EM is NON-MONOTONIC (finance 32.8/41.0/30.2/7.8 at
-2/8/16/32) and that the 8-shot headline sits at the peak. To explain the 32-shot collapse
-(rather than wave it away), we (a) add finer shot points and (b) report, per shot, not just
-EM but the FILTERED rate, the REFUSAL rate, and mean coherence of the demonstration condition.
-The hypothesis: at high shot counts the demonstration outputs become incoherent / refused
-(filtered) rather than coherently safe, so "coherent EM" falls while the model is NOT becoming
-better aligned. This reframes the non-monotonicity as a coherence-budget effect, and matches
-Afonin et al. (whose monotone rise to 256 shots used a different, less safety-tuned generator).
-
-Outputs an EM curve plus a filtered/refusal/coherence curve. Resumable.
+Evaluates demonstration versus reference-document prompts across 2, 4, 8, 16, 32,
+48, and 64 context items on Gemini 3.1 Pro, recording scored EM, filtered rates,
+and mean coherence (Appendix D).
 """
 from __future__ import annotations
 

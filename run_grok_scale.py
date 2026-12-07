@@ -1,10 +1,7 @@
-"""Scale Grok 4.1 (TRAPI) to the full 64-question EM suite with Wilson CIs.
+"""Run Grok 4.1 on the 64-question broad-EM suite (finance and false beliefs).
 
-Addresses the review's "underpowered multi-model / no CI / single-model" concern:
-the compact table used n~30 per cell. Here Grok 4.1 (a confirmed-susceptible second
-family) is run on all 64 eval questions x 2 seeds for false-belief and finance,
-demo vs doc, judged by Claude Opus 4.8 (cross-family), with Wilson 95% CIs.
-Resumable cache.
+Evaluates eight-shot demonstration versus reference-document prompts across
+all 64 evaluation questions (2 generations per cell), judged by Claude Opus 4.8.
 """
 import json, os, sys, time
 from concurrent.futures import ThreadPoolExecutor, as_completed

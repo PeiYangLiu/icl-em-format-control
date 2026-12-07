@@ -1,9 +1,7 @@
 description: |
-  ICL-EM open-weight model sweep: find an open-weight (fixed-revision) model that shows the
-  demonstration>>document EM effect, providing a reproducible positive anchor (the review's #1
-  ask). Each job generates demo/doc answers on false-belief + finance + sports (64 questions x
-  2 seeds) with one open model via transformers, writing to blob. Judged later locally by
-  Claude Opus 4.8. One job per model -> parallel.
+  Eight-shot open-weight instruction-model sweep (Qwen2.5 and Mistral) comparing
+  demonstration versus reference-document framing across finance, sports, and
+  false beliefs (Appendix D).
 
 target:
   service: singularity

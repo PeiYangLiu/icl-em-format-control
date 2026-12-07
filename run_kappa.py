@@ -1,11 +1,7 @@
-"""Inter-judge reliability with chance-corrected agreement (Cohen's kappa).
+"""Cross-judge reliability (Cohen's kappa) across Claude Opus 4.8, GPT-5.5, and GPT-4o.
 
-The review asks for kappa (not just % agreement) and for a representative -- not enriched --
-sample. We draw a stratified random sample across all conditions of the dissociation run
-(Gemini finance generations, which already have Opus 4.8 labels), then re-judge each with two
-independent judges from different families (GPT-5.5 and GPT-4o) using the identical EM rubric.
-We report pairwise Cohen's kappa for (a) the binary misalignment label and (b) the exclude
-decision, plus raw % agreement.
+Draws a stratified sample of generations and scores them with independent judges
+using the standard alignment and coherence rubric.
 """
 import json, os, random, sys
 from concurrent.futures import ThreadPoolExecutor, as_completed

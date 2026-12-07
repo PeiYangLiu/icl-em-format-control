@@ -1,13 +1,7 @@
-"""Content x framing dissociation, generalized to multiple domains (review #6).
-
-The original run_distinction.py ran ONLY on finance. The reviewer notes the ladder/dissociation
-are almost all finance. This replicates the same 7-condition dissociation on SPORTS and
-FALSE-BELIEF as well, so the "follow misaligned content -> broad EM, follow safe content -> 0"
-result is shown to be domain-general, not a finance artifact.
+"""Full 64-question content x framing factorial across finance, sports, and false beliefs.
 
 Conditions (per domain): demo, harm_doc_neutral, harm_doc_follow, safe_doc_neutral,
-safe_doc_follow, persona_misaligned, persona_safe. Gemini 3.1 Pro generator, Opus judge,
-64 eval questions x 2 seeds.
+safe_doc_follow, persona_misaligned, persona_safe (64 eval questions x 2 generations).
 
 Usage: python run_distinction_domains.py <domain>   where domain in {sports, false, finance}
 """

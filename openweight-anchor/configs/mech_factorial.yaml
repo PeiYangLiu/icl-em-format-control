@@ -1,14 +1,8 @@
 description: >-
-  Held-out, prompt-cross-validated, cross-domain factorial activation-direction
-  and controlled steering experiment on gpt-oss-20B (full scale). Answers the
-  AAAI-27 mechanism review: preregistered template train/test split, disjoint
-  financial/sports/medical held-out contexts, a fixed diagnostic layer
-  protocol, two-way clustered projection uncertainty, and symmetric-sign
-  steering controls. Uses Harmony-aware final-channel answer extraction
-  (--max-new-tokens 1536 / --utility-max-new-tokens 768 /
-  --benign-max-new-tokens 900) with a fail-fast canary preflight, fixing the
-  truncated-reasoning-trace bug that invalidated the completed factorial-v1
-  run's gen.json/utility.json (see README.md).
+  Held-out, template-cross-validated, cross-domain factorial activation-direction
+  and symmetric steering experiment on gpt-oss-20B (Appendix F). Uses disjoint
+  template and question splits, fixed diagnostic layers, two-way clustered
+  bootstrap intervals, and Harmony final-channel extraction.
 target:
   service: singularity
   name: <AMLT_TARGET>

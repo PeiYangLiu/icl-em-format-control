@@ -15,8 +15,7 @@ averages each family's member questions with equal weight *within* every
 elsewhere in this codebase -- except the second cluster axis is now the
 16 semantic families instead of the 35 raw question IDs.
 
-This is a review-motivated, outcome-blind, post-hoc robustness check (see the
-taxonomy's own ``status`` field.). It does not modify or overwrite
+This script evaluates equal-weighted clustering over the 16 semantic families. It does not modify or overwrite
 ``results/cluster_replication_cache.json`` or any other existing cache/result
 file; it only reads the frozen cache and writes a new analysis file.
 """

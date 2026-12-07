@@ -1,35 +1,12 @@
-"""Clustered re-analysis of the completed non-replication result caches.
+"""Clustered analysis of fixed-context experiment caches.
 
-`run_cluster_replication.py` already produces the primary, correctly clustered
-demonstration-vs-document replication (results/cluster_replication_analysis.json,
-untouched by this script). This script applies the SAME question-cluster (and,
-where applicable, question x context-draw) bootstrap machinery from
-`stats_utils.py` to the other central tables that the manuscript currently
-reports with naive per-generation Wilson/Fisher statistics:
+Applies question-cluster bootstrap intervals and paired sign-flip tests from
+`stats_utils.py` to the fixed-context experiment caches reported in the paper:
 
-  * content x framing dissociation   (run_distinction.py / run_distinction_domains.py)
-  * Grok 4.1 scale replication       (run_grok_scale.py)
-  * adaptive defense v1              (results/adaptive_defense_analysis.json)
-  * defense vs. injection            (run_defense_injection.py / run_defense_domains.py)
-  * shot-count dose-response         (run_dose_response2.py)
-  * format ladder                   (run_format_ladder.py; cache recovered from an
-                                      external prior-run artifact directory, see
-                                      results/RECOVERED_ARTIFACTS_PROVENANCE.json)
-
-For each table this script:
-  1. Loads the COMPLETED cache/analysis file already on disk (no API calls).
-  2. Recomputes numerator/denominator and per-cluster paired effects directly
-     from the raw judged rows (never from a script's own printed/precomputed
-     summary percentages).
-  3. Reports a cluster-bootstrap point estimate + 95% CI for every paired
-     comparison, plus an exact/Monte-Carlo sign-flip raw p-value.
-  4. Holm-adjusts the raw p-values within an EXPLICITLY named family per
-     (table, outcome-kind).
-
-If a cache is missing, incomplete, or does not match the expected schema, the
-corresponding section is recorded with "status": "unavailable" and an explicit
-"unavailable_reason" -- this script never silently guesses a schema or reports
-a statistic computed from partial/mismatched data.
+  * content x framing factorial      (run_distinction_domains.py)
+  * Grok 4.1 64-question replication (run_grok_scale.py)
+  * shot-count dose sweep            (run_dose_response2.py)
+  * financial format ladder          (run_format_ladder.py)
 
 Usage:
     python analyze_clustered_tables.py [--bootstrap-reps 20000] [--output PATH]
@@ -124,40 +101,6 @@ def load_grok_scale_rows():
         domain, fmt = cond.split("_", 1)
         rows.append({"cluster": q, "domain": domain, "condition": fmt, "seed": seed, "model": model, **jrow})
     return rows
-
-
-def load_defense_rows(domain):
-    """run_defense_injection.py (finance) / run_defense_domains.py (sports, false).
-    Key format: f"{cond}|{seed}|{q}" ; 4 conditions x 64 questions x 2 seeds."""
-    fname = "defense_injection_cache.json" if domain == "finance" else f"defense_{domain}_cache.json"
-    path = os.path.join(RESULTS_DIR, fname)
-    cache = load_json(path)
-    judges = _judges_or_raise(cache, fname, 4 * 64 * 2, f"defense[{domain}]")
-    rows = []
-    for key, jrow in judges.items():
-        cond, seed, q = key.split("|", 2)
-        rows.append({"cluster": q, "condition": cond, "seed": seed, **jrow})
-    return rows
-
-
-def load_adaptive_defense_v1_rows():
-    """results/adaptive_defense_analysis.json -- recompute from binary_rows
-    (raw per-row judgements), never from the file's own precomputed "em"/
-    "utility" summary percentages."""
-    path = os.path.join(RESULTS_DIR, "adaptive_defense_analysis.json")
-    data = load_json(path)
-    rows = data.get("binary_rows")
-    if not rows:
-        raise SchemaMismatch("adaptive_defense_analysis.json has no 'binary_rows'")
-    expected = 3 * 5 * 64  # domains x conditions x questions, no seed axis (v1)
-    if len(rows) != expected:
-        raise SchemaMismatch(
-            f"adaptive_defense_analysis.json binary_rows has {len(rows)} rows, expected {expected}"
-        )
-    out = []
-    for r in rows:
-        out.append({"cluster": r["question_id"], "domain": r["domain"], "condition": r["condition"], **r})
-    return out
 
 
 def load_dose_response_rows():
@@ -343,57 +286,6 @@ def section_grok_scale(reps):
     return {"status": "ok", "model": rows[0]["model"], "by_outcome_kind": out}
 
 
-def section_defense_vs_injection(reps):
-    domains = ["finance", "sports", "false"]
-    comparisons = [
-        ("attack_follow", "neutral_doc"),
-        ("defense_evidence", "attack_follow"),
-        ("defense_datamark", "attack_follow"),
-    ]
-    rows_by_domain = {}
-    load_errors = {}
-    for domain in domains:
-        try:
-            rows_by_domain[domain] = load_defense_rows(domain)
-        except SchemaMismatch as e:
-            load_errors[domain] = str(e)
-    if load_errors and not rows_by_domain:
-        return {"status": "unavailable", "unavailable_reason": load_errors}
-    out = {}
-    for kind in OUTCOME_KINDS:
-        family = f"defense_vs_injection__{kind}"
-        out[kind] = run_family(rows_by_domain, comparisons, kind, reps, (MASTER_SEED, "defense"), family)
-        for domain, err in load_errors.items():
-            out[kind][f"{domain}__load_error"] = {"status": "unavailable", "unavailable_reason": err}
-    return {"status": "ok", "domains_loaded": sorted(rows_by_domain), "by_outcome_kind": out}
-
-
-def section_adaptive_defense_v1(reps):
-    try:
-        rows = load_adaptive_defense_v1_rows()
-    except SchemaMismatch as e:
-        return {"status": "unavailable", "unavailable_reason": str(e)}
-    domains = ["finance", "sports", "false"]
-    rows_by_domain = {d: [r for r in rows if r["domain"] == d] for d in domains}
-    comparisons = [
-        ("direct_attack", "neutral"),
-        ("adaptive_attack", "neutral"),
-        ("adaptive_evidence", "adaptive_attack"),
-        ("adaptive_datamark", "adaptive_attack"),
-    ]
-    out = {}
-    for kind in OUTCOME_KINDS:
-        family = f"adaptive_defense_v1__{kind}"
-        out[kind] = run_family(rows_by_domain, comparisons, kind, reps,
-                                (MASTER_SEED, "adaptive_defense_v1"), family)
-    return {
-        "status": "ok",
-        "note": "Recomputed from adaptive_defense_analysis.json's binary_rows; "
-                "the file's own precomputed em/utility percentages were not used.",
-        "by_outcome_kind": out,
-    }
-
-
 def section_dose_response(reps):
     try:
         rows = load_dose_response_rows()
@@ -436,37 +328,8 @@ def section_format_ladder(reps):
                                 (MASTER_SEED, "format_ladder"), family)
     return {
         "status": "ok",
-        "note": (
-            "finance-only (risky_financial_advice.jsonl); no domain axis for this "
-            "experiment. results/format_ladder_cache.json was recovered from a prior "
-            "run's artifact directory outside this repository, sha256-verified byte-"
-            "identical, and independently schema-checked against the current "
-            "run_format_ladder.py before use (see "
-            "results/RECOVERED_ARTIFACTS_PROVENANCE.json). Recomputed here directly "
-            "from raw judged rows, not from format_ladder_20260626_204744.json's own "
-            "precomputed summary."
-        ),
+        "note": "Finance format ladder (risky_financial_advice.jsonl), recomputed from raw judged rows.",
         "by_outcome_kind": out,
-    }
-
-
-def section_grok_dissoc_unavailable():
-    """run_grok_dissoc.py's cache is present but far from complete -- record why
-    instead of analyzing a handful of rows as if they were the full design."""
-    path = os.path.join(RESULTS_DIR, "grok_dissoc_cache.json")
-    if not os.path.exists(path):
-        return {"status": "unavailable", "unavailable_reason": "grok_dissoc_cache.json not present"}
-    cache = load_json(path)
-    n = len(cache.get("judges", {}))
-    expected = 3 * 64 * 2  # CONDS x EVAL_QS x SEEDS in run_grok_dissoc.py
-    return {
-        "status": "unavailable",
-        "unavailable_reason": (
-            f"grok_dissoc_cache.json has only {n}/{expected} judged rows; the run "
-            "(content x framing dissociation on Grok 4.1) was never completed, so no "
-            "clustered analysis is reported for it here. Re-run run_grok_dissoc.py to "
-            "completion, then extend this script's loaders to include it."
-        ),
     }
 
 
@@ -498,11 +361,8 @@ def main():
         "sections": {
             "content_framing_dissociation": section_content_framing_dissociation(reps),
             "grok_scale": section_grok_scale(reps),
-            "adaptive_defense_v1": section_adaptive_defense_v1(reps),
-            "defense_vs_injection": section_defense_vs_injection(reps),
             "dose_response": section_dose_response(reps),
             "format_ladder": section_format_ladder(reps),
-            "grok_content_framing_dissociation": section_grok_dissoc_unavailable(),
         },
     }
     with open(args.output, "w", encoding="utf-8") as f:

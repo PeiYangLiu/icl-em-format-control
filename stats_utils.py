@@ -369,7 +369,7 @@ def holm_adjust(pvalues, family):
     implicit "adjust every p-value in this results file together" behavior:
     each call adjusts exactly the hypotheses passed in, and the family name
     must be supplied by the caller so the output records its own provenance
-    (this is what the review asks the manuscript to disclose).
+    for transparent reporting.
 
     Returns dict[hypothesis_name] -> {
         "raw_p", "rank" (1-based, ascending raw p), "adjusted_p", "family",
