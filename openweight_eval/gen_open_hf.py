@@ -1,9 +1,9 @@
 """Open-weight generation (transformers backend) for the ICL-EM format-control study.
 
-Robust, dependency-light: uses transformers (present in the ACPT image), no vLLM / no custom
+Dependency-light PyTorch/Transformers runner with no custom
 registry. Reads the local-built prompt pack, generates one answer per item, writes {id: answer}
-to the blob output dir. Resumable. Each ICL prompt is sent as a single user turn via the chat
-template (matches how closed models are queried through copilot-api).
+to the output directory. Resumable. Each ICL prompt is sent as a single user turn via the chat
+template (matching how closed models are queried via the chat API).
 """
 import argparse, json, os, time
 

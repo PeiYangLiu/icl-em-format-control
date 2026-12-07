@@ -1,4 +1,4 @@
-"""Minimal OpenAI-compatible client for the local copilot-api endpoint (urllib only)."""
+"""Minimal OpenAI-compatible Chat Completions client (stdlib urllib)."""
 
 import json
 import time

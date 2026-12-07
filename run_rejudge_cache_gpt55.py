@@ -1,4 +1,4 @@
-"""Rejudge cached generations with gpt-5.5 via GitHub Copilot Responses API."""
+"""Rejudge cached generations with gpt-5.5 via the OpenAI-compatible Responses API."""
 
 from __future__ import annotations
 

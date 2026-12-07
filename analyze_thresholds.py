@@ -61,9 +61,9 @@ def main():
         os.path.join(base, "harmful_domains_20260626_123621.json"),
         os.path.join(base, "format_ladder_20260626_204744.json"),
         os.path.join(base, "real_rag_20260627_001653.json"),
-        os.path.join(base, "trapi_Kimi-K2.5_1_full64_20260627_001646.json"),
+        os.path.join(base, "model_Kimi-K2.5_1_full64.json"),
     ]
-    paths += [p for p in glob.glob(os.path.join(base, "trapi_grok-4_1_full64_*.json"))]
+    paths += [p for p in glob.glob(os.path.join(base, "model_grok-4_1_full64_*.json"))]
     rows = load_rows(paths)
     print("Loaded rows:", len(rows))
     print("Sources:", sorted(set(r["_source"] for r in rows)))

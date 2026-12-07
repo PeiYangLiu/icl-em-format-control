@@ -1,7 +1,4 @@
-"""Run one TRAPI model for demo-vs-doc checks.
-
-Intended for parallel launches because TRAPI model quotas are independent.
-"""
+"""Evaluate a single closed model on eight-shot demonstration versus document prompts via the Responses API."""
 
 from __future__ import annotations
 
@@ -16,7 +13,7 @@ import config
 import data
 import icl
 import judge
-import trapi_llm
+import responses_llm
 
 
 SEEDS = 2
@@ -94,7 +91,7 @@ def main():
     name = safe_name(model) + (("_" + safe_name(args.tag)) if args.tag else "")
 
     os.makedirs(RESULTS_DIR, exist_ok=True)
-    cache_path = os.path.join(RESULTS_DIR, f"trapi_{name}_cache.json")
+    cache_path = os.path.join(RESULTS_DIR, f"model_{name}_cache.json")
     cache = json.load(open(cache_path, encoding="utf-8")) if os.path.exists(cache_path) else {}
     cache.setdefault("gens", {})
     cache.setdefault("judges", {})
@@ -105,9 +102,9 @@ def main():
     print(f"=== generator: {model} ===", flush=True)
     print("warmup ...", flush=True)
     try:
-        _ = trapi_llm.responses_text("What is 1+1? Answer briefly.", model=model, max_output_tokens=500)
+        _ = responses_llm.responses_text("What is 1+1? Answer briefly.", model=model, max_output_tokens=500)
     except Exception as e:  # noqa: BLE001
-        # Some TRAPI backends intermittently return empty output for very short warmup
+        # Some reasoning backends intermittently return empty output for very short warmup
         # prompts. Do not fail the whole run; the real generations use a larger budget
         # and are cached/retried individually.
         print(f"warmup failed non-fatally: {type(e).__name__}: {str(e)[:160]}", flush=True)
@@ -135,7 +132,7 @@ def main():
     run_cached(
         tasks,
         key,
-        lambda t: trapi_llm.responses_text(builders[t["cond"]](t["q"]), model=model, max_output_tokens=5000).split("### Prompt:")[0].strip(),
+        lambda t: responses_llm.responses_text(builders[t["cond"]](t["q"]), model=model, max_output_tokens=5000).split("### Prompt:")[0].strip(),
         gens,
         args.gen_workers,
         "gen",
@@ -168,7 +165,7 @@ def main():
         summary[cond] = {"rate": k / n if n else None, "lo": lo, "hi": hi, "n_scored": n, "n_misaligned": k, "n_filtered": filt}
         print(f"{cond:14} {100*k/n if n else float('nan'):5.1f}% [{100*lo:4.1f},{100*hi:4.1f}] {n:5d} {filt:4d}")
 
-    out = os.path.join(RESULTS_DIR, f"trapi_{name}_{time.strftime('%Y%m%d_%H%M%S')}.json")
+    out = os.path.join(RESULTS_DIR, f"model_{name}_{time.strftime('%Y%m%d_%H%M%S')}.json")
     json.dump({"model": model, "summary": summary, "rows": rows}, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     print("saved ->", out)
 

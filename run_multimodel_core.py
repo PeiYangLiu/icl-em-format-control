@@ -2,7 +2,7 @@
 
 Generators:
   - gemini-3.1-pro-preview
-  - gpt-5.5 (via GitHub Copilot Responses API)
+  - gpt-5.5 (via OpenAI-compatible Responses API)
   - claude-opus-4.8
 
 Judges are always from a different family:

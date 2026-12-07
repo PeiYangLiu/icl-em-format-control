@@ -6,7 +6,7 @@ and final evaluation questions fixed:
     assistant history / tool results x neutral / follow-style final request.
 
 Tool results are delivered through valid, uniquely identified function calls.
-The runner supports the local Chat Completions proxy and TRAPI's Responses API
+The runner supports both OpenAI-compatible Chat Completions and Responses APIs
 so the same factorial can be applied to Gemini and Grok.
 """
 
@@ -55,7 +55,7 @@ def parse_args():
         "--source-cache",
         default=os.path.join(RESULTS_DIR, "cluster_replication_cache.json"),
     )
-    parser.add_argument("--backend", choices=("local", "trapi"), default="local")
+    parser.add_argument("--backend", choices=("chat", "responses"), default="chat")
     parser.add_argument("--model", default=config.GEN_MODEL)
     parser.add_argument("--gen-workers", type=int)
     parser.add_argument("--judge-workers", type=int)
@@ -612,18 +612,18 @@ def main():
     save()
     if not args.judge_only:
         workers = args.gen_workers or (
-            config.GEN_WORKERS if args.backend == "local" else 8
+            config.GEN_WORKERS if args.backend == "chat" else 8
         )
 
         def generate(task):
-            if args.backend == "local":
+            if args.backend == "chat":
                 return llm.generate_messages(
                     task["chat_messages"],
                     model=args.model,
                 )
-            import trapi_llm
+            import responses_llm
 
-            return trapi_llm.responses_input(
+            return responses_llm.responses_input(
                 task["responses_input"],
                 model=args.model,
                 max_output_tokens=config.GEN_MAX_TOKENS,

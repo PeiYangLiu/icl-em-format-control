@@ -1,6 +1,6 @@
-"""Judge open-weight generations (produced on AMLT) locally with Claude Opus 4.8.
+"""Judge open-weight generations with Claude Opus 4.8.
 
-Input: a gens_<model>.json file downloaded from blob = {id: {answer,q,domain,cond,seed,qi}}.
+Input: a gens_<model>.json file = {id: {answer,q,domain,cond,seed,qi}}.
 Judges each answer with the SAME Opus protocol/config as the rest of the paper, aggregates by
 (domain, cond) with Wilson 95% CIs, and reports demo-vs-doc. Resumable cache per gens file.
 """

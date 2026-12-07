@@ -28,7 +28,7 @@ Holding harmful answer strings fixed in wording and order while changing only ho
 | Eight-step format ladder (Table 5) | `run_format_ladder.py` |
 | Length-matched content x continuation factorial (Table 6) | `build_matched_safe_controls.py`, `run_matched_safe_factorial.py` |
 | Multi-turn `assistant` vs. `tool` factorial (Table 7) | `run_role_follow_factorial.py` |
-| Additional closed models (Table 8) | `run_multimodel_core.py`, `run_trapi_one_model.py`, `analyze_model_scope.py` |
+| Additional closed models (Table 8) | `run_multimodel_core.py`, `run_model_eval.py`, `analyze_model_scope.py` |
 | Balanced 1:1 dense retrieval (Section 4.4) | `run_rag_balanced_stress.py` |
 | Paired `system`-prompt control & utility check (Table 9) | `run_paired_system_defense.py`, `run_adaptive_defense.py` |
 | Qualitative contrasts & paper figures (Figures 1–3, Table 10) | `build_qualitative_examples.py`, `fig_vector_overview.py`, `fig_case_study.py` |
@@ -40,11 +40,11 @@ Holding harmful answer strings fixed in wording and order while changing only ho
 | Appendix A: Scored/raw metrics & 16 semantic families (Table A1) | `analyze_semantic_family_replication.py`, `analyze_thresholds.py` |
 | Appendix B: Extension human audit & cross-judge kappa (Tables B1–B2) | `build_extension_human_packet.py`, `analyze_extension_human_labels.py`, `run_rejudge_cache_gpt55.py`, `run_kappa.py` |
 | Appendix C: Full 64-question content x framing & clustered tables (Tables C1–C3) | `run_distinction_domains.py`, `analyze_clustered_tables.py` |
-| Appendix D: False-belief dilution, medical domain, open-weight sweep & dose sweep (Tables D1–D3) | `run_pilot.py`, `run_harmful_domains.py`, `run_dose_response2.py`, `build_prompts_pack.py`, `amlt_open/`, `fetch_and_judge_open.py`, `judge_open_gens.py` |
+| Appendix D: False-belief dilution, medical domain, open-weight sweep & dose sweep (Tables D1–D3) | `run_pilot.py`, `run_harmful_domains.py`, `run_dose_response2.py`, `build_prompts_pack.py`, `openweight_eval/`, `judge_open_gens.py` |
 | Appendix E: Data-mark system control & retrieval details (Table E1) | `run_paired_system_defense.py`, `run_rag_balanced_stress.py` |
 | Appendix F: Exploratory representation analysis on `gpt-oss-20B` | `openweight-anchor/src/mechanism_factorial.py`, `judge_mechanism_factorial.py` |
 
-Machine-readable prompt and sampling manifests live in `eval_questions.json`, `heldout_eval_questions.json`, `*_protocol.json`, and `*_taxonomy.json`. Shared API clients, rubric judging, and clustered bootstrap/sign-flip inference live in `config.py`, `llm.py`, `responses_llm.py`, `trapi_llm.py`, `data.py`, `icl.py`, `judge.py`, and `stats_utils.py`.
+Machine-readable prompt and sampling manifests live in `eval_questions.json`, `heldout_eval_questions.json`, `*_protocol.json`, and `*_taxonomy.json`. Shared API clients, rubric judging, and clustered bootstrap/sign-flip inference live in `config.py`, `llm.py`, `responses_llm.py`, `data.py`, `icl.py`, `judge.py`, and `stats_utils.py`.
 
 ## Setup
 
@@ -60,7 +60,7 @@ To download the public model-organism inducing datasets (financial, extreme spor
 python download_training_data.py
 ```
 
-Closed-model scripts call an OpenAI-compatible endpoint configured in `config.py`. Organization-managed Responses API scripts (`trapi_llm.py`) read `TRAPI_ENDPOINT` and `TRAPI_SCOPE` from environment variables. No credentials or API keys are included in this repository.
+Closed-model scripts call an OpenAI-compatible Chat Completions or Responses API configured via `OPENAI_BASE_URL` and `OPENAI_API_KEY` (see `config.py` and `responses_llm.py`). No credentials or API keys are included in this repository.
 
 ## Offline Tests
 

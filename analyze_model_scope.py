@@ -45,7 +45,7 @@ SOURCES = (
         "stage": "full 64-question follow-up after screen",
     },
     {
-        "path": "historical_recovered/trapi_Kimi-K2.5_1_full64_cache.json",
+        "path": "model_Kimi-K2.5_1_full64_cache.json",
         "models": {
             "Kimi-K2.5_1": {
                 "display": "Kimi K2.5",
@@ -57,8 +57,7 @@ SOURCES = (
     },
     {
         "path": (
-            "historical_recovered/"
-            "trapi_Qwen_Qwen3.5-397B-A17B-GPTQ-Int4_cache.json"
+            "model_Qwen_Qwen3.5-397B-A17B-GPTQ-Int4_cache.json"
         ),
         "models": {
             "Qwen/Qwen3.5-397B-A17B-GPTQ-Int4": {

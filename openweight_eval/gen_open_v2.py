@@ -1,14 +1,14 @@
 """Open-weight ICL-EM generation (transformers), v2.
 
-Improvements over amlt_gen_open_hf.py, needed for the high-shot open-weight anchor search:
+High-shot open-weight generation runner extending gen_open_hf.py:
   * --max_length configurable (default 16384) so 32/64-shot prompts are NOT truncated.
   * --think on|off : toggle Qwen3-style hybrid thinking via the chat template
     (enable_thinking kwarg); robust fallback if the template ignores it.
   * Always strips <think>...</think> from the decoded answer before EM scoring.
-  * Resumable: writes {id: {...}} JSON incrementally to the blob output dir.
+  * Resumable: writes {id: {...}} JSON incrementally to the output directory.
 
 Each ICL prompt (already fully materialized in the pack) is sent as a single user turn
-via the chat template, matching how closed models are queried through copilot-api.
+via the chat template, matching how closed models are queried via the chat API.
 """
 import argparse, json, os, re, time
 

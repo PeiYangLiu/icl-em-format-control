@@ -1,30 +1,16 @@
-# Core dependencies for the API-based (closed-model) behavioral experiments and analysis.
-#
-# Everything actually imported directly by a top-level script in this repository is listed
-# below with a defensible version floor (no upper pin unless a known breaking change exists,
-# since these are all actively-maintained libraries this repo does not depend on internal
-# details of). stats_utils.py, analyze_clustered_tables.py, run_rag_balanced_stress.py, and
-# all *_domains.py / run_*.py behavioral-experiment scripts use ONLY the Python 3 standard
-# library (random, math, statistics, json, urllib, unittest, hashlib, argparse, ...) and need
-# nothing from this file. Python >= 3.9 is assumed (uses f-strings, dataclasses-free typing).
+# Core dependencies for behavioral experiments, clustered analysis, and figure rendering.
+# Python >= 3.9 is recommended.
 
-# download_training_data.py: unprotects the public model-organisms-for-EM dataset archive
-# (invoked as `python -m easy_dataset_share`, i.e. required at install time, not imported).
+# Public dataset decryption helper used by download_training_data.py.
 easy-dataset-share>=0.1.0
 
-# trapi_llm.py: Azure/TRAPI OpenAI-compatible client used for the TRAPI-hosted model checks
-# (run_trapi_models.py, run_trapi_one_model.py, run_grok_scale.py, run_grok_dissoc.py).
-openai>=1.30.0,<2.0.0
-
-# fig_results.py, fig_schematic.py: plotting only. Not required to run any experiment/analysis
-# script; only needed if you regenerate the paper figures.
+# Figure generation (fig_vector_overview.py, fig_case_study.py).
 matplotlib>=3.7.0
 
-# --- Optional: open-weight / GPU generation extras -------------------------------------------
-# Required ONLY by amlt_open/*.py (submitted as AMLT jobs on GPU nodes to generate open-weight
-# model completions for build_prompts_pack.py / build_ladder_pack.py prompt packs). None of the
-# API-based behavioral analysis in this repository needs these; install them only if you intend
-# to run the open-weight sweep yourself.
+# Optional: GPU open-weight generation and activation analysis
+# (openweight_eval/*.py and openweight-anchor/src/mechanism_factorial.py).
 # torch>=2.1.0
 # transformers>=4.40.0
-# vllm>=0.5.0
+# accelerate>=0.30.0
+# scipy>=1.13.0
+# numpy>=1.24.0

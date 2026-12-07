@@ -13,11 +13,20 @@ Code for the held-out factorial activation-direction and symmetric steering expe
 - `src/mechanism_factorial.py`: Main extraction, projection, and steering runner (`--dry-run` validates splits and writes `manifest.json` without GPU access).
 - `src/iclem_data.py`: Inducing pools, evaluation questions, and matched prompt builders.
 - `eval_questions.json`: Canonical 64-question broad-EM evaluation suite.
-- `configs/mech_factorial.yaml`: Job template (replace `<AMLT_TARGET>`, `<AMLT_WORKSPACE>`, `<BLOB_ACCOUNT>`, and `<BLOB_CONTAINER>` with your environment values).
 - `tests/test_mechanism_factorial.py`: Model-free unit tests.
 
 ## Local Validation
 
 ```bash
 python -m unittest discover -s tests -v
+```
+
+## Running Locally (GPU)
+
+```bash
+# Dry-run validation (no GPU or model download required)
+python src/mechanism_factorial.py --out /tmp/mech_dry --dry-run
+
+# Full run on openai/gpt-oss-20b (requires GPU)
+python src/mechanism_factorial.py --model openai/gpt-oss-20b --out results/mech_factorial
 ```

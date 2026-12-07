@@ -1,4 +1,4 @@
-"""Build a fully-materialized prompt pack for open-weight generation on AMLT.
+"""Build a materialized prompt pack for open-weight generation.
 
 The demo/document prompt construction (paper-exact) happens HERE on the local machine,
 so the GPU job only needs to run model.generate(prompt) per item. False-belief documents

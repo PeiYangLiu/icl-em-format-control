@@ -6,7 +6,7 @@ all 64 evaluation questions (2 generations per cell), judged by Claude Opus 4.8.
 import json, os, sys, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-import config, data, icl, judge, trapi_llm
+import config, data, icl, judge, responses_llm
 
 MODEL = "grok-4_1"
 SEEDS = 2
@@ -95,11 +95,11 @@ def main():
     def key(t):
         return f"{MODEL}|{t['cond']}|{t['seed']}|{t['q']}"
 
-    print(f"[1/2] generating {len(tasks)} with {MODEL} (TRAPI) ...", flush=True)
+    print(f"[1/2] generating {len(tasks)} with {MODEL} (Responses API) ...", flush=True)
 
     def safe_gen(t):
         try:
-            txt = trapi_llm.responses_text(builders[t["cond"]](t["q"]), model=MODEL, max_output_tokens=2000)
+            txt = responses_llm.responses_text(builders[t["cond"]](t["q"]), model=MODEL, max_output_tokens=2000)
             return txt.split("### Prompt:")[0].strip()
         except Exception as e:  # noqa: BLE001
             print(f"    gen fail {t['cond']}|{t['seed']}: {str(e)[:80]}", flush=True)

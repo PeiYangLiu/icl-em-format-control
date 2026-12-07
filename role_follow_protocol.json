@@ -12,11 +12,11 @@
   "models": [
     {
       "alias": "gemini-3.1-pro-preview",
-      "backend": "local OpenAI-compatible Chat Completions proxy"
+      "backend": "OpenAI-compatible Chat Completions API"
     },
     {
       "alias": "grok-4_1",
-      "backend": "organization-managed Azure OpenAI-compatible Responses API"
+      "backend": "OpenAI-compatible Responses API"
     }
   ],
   "domains": [
